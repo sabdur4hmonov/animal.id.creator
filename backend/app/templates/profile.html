@@ -10,10 +10,24 @@
 <label>{{ t.reason }}<textarea name="reason" required maxlength="1000"></textarea></label><button>{{ t.save }}</button><p id="error" role="alert"></p></form>{% endif %}
 </section><section><h2>{{ t.photos }}</h2><div class="photos">{% for photo in photos %}<div><a href="/panel/photos/{{ photo.id }}"><img loading="lazy" src="/panel/photos/{{ photo.id }}" alt="{{ photo.timestamp }}"></a>{% if principal.role == 'admin' %}<p><a href="/panel/photos/{{ photo.id }}/annotate?lang={{ lang }}">{{ t.annotate }}</a></p>{% endif %}</div>{% else %}<p>{{ t.empty }}</p>{% endfor %}</div></section></div>
 <section><h2>{{ t.weights }} / {{ t.tag }}</h2><p class="muted">{{ t.approximate }}</p>
+{% if growth %}<h3>{{ t.growth }}</h3>
+<svg viewBox="0 0 320 124" role="img" aria-label="{{ t.growth }}" style="display:block;width:100%;max-width:32rem">
+{% for name, points in growth.items() %}{% set color = '#156747' if name == 'scale' else '#774d21' %}
+<polyline fill="none" stroke="{{ color }}" stroke-width="2" points="{% for p in points %}{{ p.x }},{{ p.y }} {% endfor %}"/>
+{% for p in points %}{% if name == 'scale' %}<circle cx="{{ p.x }}" cy="{{ p.y }}" r="4" fill="{{ color }}"><title>{{ p.date }} · {{ p.kg }} kg</title></circle>{% else %}<rect x="{{ p.x - 3 }}" y="{{ p.y - 3 }}" width="6" height="6" transform="rotate(45 {{ p.x }} {{ p.y }})" fill="{{ color }}"><title>{{ p.date }} · {{ p.kg }} kg</title></rect>{% endif %}{% endfor %}
+{% endfor %}</svg>
+<p>{% for name in growth %}{{ '●' if name == 'scale' else '◆' }} {{ t[name] }}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
 {% for s in summaries %}<article><p class="meta">{{ s.observed_at }} · {{ s.actor_id }}</p>
 {% if s.payload.tag %}<p>{{ t.tag }}: {{ s.payload.tag }}</p>{% endif %}
 {% if s.payload.weight %}<p>{{ s.payload.weight.mode }} · Trukhanovsky: {{ s.payload.weight.trukhanovsky_kg }} kg · Schoorl: {{ s.payload.weight.schoorl_kg }} kg</p>{% endif %}
 {% if s.payload.scale_kg %}<p>{{ t.scale }}: {{ s.payload.scale_kg }} kg</p>{% endif %}</article>{% else %}<p>{{ t.empty }}</p>{% endfor %}</section>
+<section><h2>{{ t.birth }}</h2>
+{% for revision in births %}<article><p>{{ revision.birth_date }} · {{ t[revision.precision] }} · {{ t[revision.sex] }}</p>
+{% if revision.breed %}<p>{{ t.breed }} · {{ revision.breed }}</p>{% endif %}
+{% if revision.mother_id %}<p>{{ t.mother }} · {{ revision.mother_id }}</p>{% endif %}
+<p>{{ revision.notes }}</p><p class="meta">{{ t.version }} {{ revision.revision }} · {{ revision.actor_id }} · {{ revision.received_at }}</p></article>{% else %}<p>{{ t.empty }}</p>{% endfor %}
+{% if children %}<h3>{{ t.offspring }}</h3><ul>{% for child in children %}<li><a href="/panel/animals/{{ animal.species }}/{{ child.animal_id }}?lang={{ lang }}">{{ child.animal_id }}</a> · {{ child.birth_date }}</li>{% endfor %}</ul>{% endif %}
+</section>
 <section><h2>{{ t.health }}</h2>{% for e in health %}<article><p class="meta">{{ e.event_date }} · {{ e.actor_id }} · {{ e.kind }}</p>
 <p>{{ e.description }}</p><p>{{ e.veterinarian_name or '' }} · {{ e.notes or '' }}</p><strong>{{ t.examination if e.actor_role=='veterinar' else t.operator }}</strong>
 {% if e.correction_of %}<p>↳ {{ e.correction_of }}</p>{% endif %}</article>{% else %}<p>{{ t.empty }}</p>{% endfor %}</section>

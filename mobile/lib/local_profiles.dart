@@ -36,6 +36,11 @@ class ProfileCatalog {
   final FieldStore store;
   List<LocalProfile> profiles = [];
 
+  final _offspring = <(String, String), List<Map<String, dynamic>>>{};
+
+  List<Map<String, dynamic>> offspringOf(LocalProfile mother) =>
+      _offspring[(mother.animal['species'], mother.id)] ?? const [];
+
   Future<void> refresh() async {
     final rows = await Future.wait([
       store.records('animal'),
@@ -49,6 +54,7 @@ class ProfileCatalog {
           'scale_observation',
           'valuation',
           'side_photo',
+          'birth_event',
         },
       ),
       store.records('price', strict: false),
@@ -67,6 +73,29 @@ class ProfileCatalog {
             ? (b['request_key'] as String).compareTo(a['request_key'] as String)
             : newest;
       });
+    }
+    _offspring.clear();
+    final birthByAnimal = <(String, String), Map<String, dynamic>>{};
+    for (final row in rows[2].where((r) => r['record_type'] == 'birth_event')) {
+      final species = row['species'];
+      final label = row['label'];
+      final revision = row['revision'];
+      if (species is! String || label is! String || revision is! int) continue;
+      final key = (species, label);
+      if (revision > (birthByAnimal[key]?['revision'] as int? ?? 0)) {
+        birthByAnimal[key] = row;
+      }
+    }
+    for (final row in birthByAnimal.values) {
+      final mother = row['mother_label'];
+      if (mother is String) {
+        (_offspring[(row['species'] as String, mother)] ??= []).add(row);
+      }
+    }
+    for (final children in _offspring.values) {
+      children.sort(
+        (a, b) => '${b['birth_date']}'.compareTo('${a['birth_date']}'),
+      );
     }
     for (final r in rows[2].reversed) {
       if (r['label'] is String) {

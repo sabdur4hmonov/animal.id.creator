@@ -5,6 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.api.birth import router as birth_router
 from app.api.business import router as business_router
 from app.api.field_summaries import router as field_summary_router
 from app.api.health import router as health_router
@@ -42,6 +43,7 @@ app.include_router(business_router)
 app.include_router(valuation_router)
 app.include_router(registry_router)
 app.include_router(health_router)
+app.include_router(birth_router)
 app.include_router(public_verification_router)
 app.include_router(field_summary_router)
 app.include_router(panel_router)

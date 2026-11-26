@@ -67,16 +67,28 @@ pass. Actual browser drag and phone runtime unverified. Stage 2 exact source
 snapshot 260 pytest, clean Ruff and analyzer, all 210 Flutter tests pass.
 Stage 2 production and demo builds in `data/artifacts/chorvam-muzzle-{prod,demo}-20261126`
 are byte-identical to the two verified stage 1 APKs. Four locale catalogs and
-all four bundled YAMLs match. Server-only annotation milestone is ready for
-the publication audit.
+all four bundled YAMLs match. Commit `6d2bb1f` passed the publication audit
+and fast-forward push. The live count against origin/main immediately after
+push was `0  0`. Evidence `data/dev/chorvam-muzzle-20261126-git-audit.json`.
 
 **Item 3 backend implemented**, with additive birth API/model/migration and
 panel lineage/chart. Exact source: 261 pytest and Ruff clean. Dedicated
 PostgreSQL migration 0011, stable replay, latest offspring link, cycle 422,
 two retained revisions and an UPDATE rejected by the SQL trigger verified on
-synthetic records. `data/dev/birth-stage3-postgres.log`. Mobile birth and chart
-drafts are in `data/dev/mobile-drafts-20261126`; next integrate the screens,
-CSV/ZIP and localization.
+synthetic records. `data/dev/birth-stage3-postgres.log`. Mobile birth/offspring
+and growth screens, four languages, and `ledger/birth.csv` now integrated.
+The layout passed at 320×720 and 200% text in all locales. A Flutter fixture
+checked replay across store reopen, original request body/key, and server
+mother mapping. The first export review found both ZIP verifiers needed the
+new birth ledger name. Final mobile and Python tests read the verified ZIP
+inventory, preserving the earlier revision. Final 217 Flutter and 261 pytest
+pass, analyzer and Ruff clean. Both APK manifests, signers and copies of the
+bundle were checked. Logs `data/dev/birth-stage3-*`. Device use unverified.
+
+| Stage 3 APK (under ignored data/artifacts) | SHA-256 |
+|---|---|
+| `chorvam-birth-prod-20261126/app-prod-release.apk` | `05e33b6b71646f9d8a26ca3fdc56207e7592f53d6494ed1181a67643bd4f4448` |
+| `chorvam-birth-demo-20261126/app-demo-release.apk` | `af44b696dda0501e7a211a0af39d529bde16f881b29451e150c3a64a4a9c37f8` |
 Items 4–7 have partial drafts (background worker and UI, field-report calculation
 and export, four-language privacy policy and screens, Play readiness doc). Their
 integration, tests, release/push are pending. Item 8 pending. No phone or adb.

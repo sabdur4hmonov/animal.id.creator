@@ -369,6 +369,44 @@ Future<Map<String, List<int>>> fieldLedgerFiles(Directory root) async {
             ],
         ]),
       ),
+    if (measurements.any((e) => e['record_type'] == 'birth_event'))
+      'birth.csv': utf8.encode(
+        fieldCsv([
+          const [
+            'key',
+            'label',
+            'species',
+            'revision',
+            'birth_date',
+            'precision',
+            'sex',
+            'breed',
+            'mother_label',
+            'notes',
+            'correction_of',
+            'operator_id',
+            'created_at',
+          ],
+          for (final row in measurements.where(
+            (e) => e['record_type'] == 'birth_event',
+          ))
+            [
+              row['key'],
+              row['label'],
+              row['species'],
+              row['revision'],
+              row['birth_date'],
+              row['precision'],
+              row['sex'],
+              row['breed'],
+              row['mother_label'],
+              row['notes'],
+              row['correction_of'],
+              row['operator_id'],
+              row['created_at'],
+            ],
+        ]),
+      ),
     if (measurements.any((e) => e['record_type'] == 'health_event'))
       'health.csv': utf8.encode(
         fieldCsv([

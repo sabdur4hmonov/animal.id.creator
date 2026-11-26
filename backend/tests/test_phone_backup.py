@@ -57,6 +57,7 @@ def test_side_photo_and_registration_ledgers_restore_with_immutable_evidence(tmp
         "ledger/side_photos.csv": b"label,side,scale_kg\r\nL-SYNTHETIC,left,400\r\n",
         "ledger/registrations.csv": b"local_label,animal_id\r\nL-SYNTHETIC,MAA00000001\r\n",
         "ledger/registered_uploads.csv": b"local_label,source_scan_key\r\nL-SYNTHETIC,fixture\r\n",
+        "ledger/birth.csv": b"label,revision,precision\r\nL-SYNTHETIC,1,estimated\r\n",
     }
     recovered = tmp_path / "new-ledger-restore"
     phone_backup.extract(make_bundle(tmp_path / "new-ledgers.zip", files=files), recovered)

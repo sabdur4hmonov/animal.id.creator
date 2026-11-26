@@ -11,6 +11,8 @@ import 'health_screen.dart';
 import 'ownership_screen.dart';
 import 'verification_screen.dart';
 import 'profile_sync.dart';
+import 'birth_screen.dart';
+import 'growth_chart.dart';
 
 String fieldDay(Object? value) {
   final s = value?.toString() ?? '';
@@ -407,6 +409,22 @@ class _AnimalProfileScreenState extends State<AnimalProfileScreen> {
                 child: const FieldText(UiText('Scale weight')),
               ),
               OutlinedButton(
+                onPressed: busy
+                    ? null
+                    : () => _update(
+                        () => Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => BirthScreen(
+                              catalog: widget.catalog,
+                              profile: p,
+                              registration: widget.registration,
+                            ),
+                          ),
+                        ),
+                      ),
+                child: const FieldText(UiText('Birth record')),
+              ),
+              OutlinedButton(
                 onPressed: busy || widget.registration?.configured != true
                     ? null
                     : () => _update(
@@ -439,6 +457,16 @@ class _AnimalProfileScreenState extends State<AnimalProfileScreen> {
                 scale['weighed_date'],
               ]),
             ),
+          if (latest != null || scale != null) ...[
+            const Divider(),
+            GrowthChart(profile: p),
+          ],
+          if (widget.catalog.offspringOf(p).isNotEmpty) ...[
+            const Divider(),
+            const FieldText(UiText('Offspring')),
+            for (final calf in widget.catalog.offspringOf(p))
+              SelectableText('${calf['label']} · ${calf['birth_date']}'),
+          ],
           const Divider(),
           const FieldText(UiText('All muzzle photos')),
           for (final s in p.photos)

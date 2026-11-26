@@ -88,6 +88,20 @@ va asl JSONlar qoladi. Bu tashxis yoki dori tavsiyasi emas.
    ogohlantirishlar sanog‘ini ko‘ring. ZIPdagi `ledger/match_decisions.csv`
    qarorlarni saqlaydi. Bu sanovlar operator tasdiqlariga asoslanadi.
 
+### Tug‘ilish va o‘sish
+
+1. Mol profilida **Tug‘ilish qaydi**ni oching. Sana `YYYY-MM-DD` shaklida,
+   aniq yoki taxminiy ekanini, jinsini va zotini kiriting. Ona shu telefonda
+   ro‘yxatlangan bo‘lsa L-ID sini yozing. Izoh ixtiyoriy.
+2. Tuzatish uchun **Tuzatuvchi qayd qo‘shish**ni bosing. Avvalgi qayd tarixda
+   qoladi. Onaning profilida joriy bog‘langan bolalar ko‘rinadi.
+3. Profilning **Vazn o‘zgarishi** qismida tarozi natijasi va Trukhanovsky AR
+   taxmini alohida belgilar bilan chiqadi. Vaznni tortgan sanani kiriting.
+   Yaroqli AR o‘lchovi bo‘lsa, uning taxmini o‘lchov sanasida ko‘rinadi.
+4. Serverga yuborish uchun molni va ko‘rsatilgan onani qo‘lda MAA orqali
+   ro‘yxatdan o‘tkazing. **Tug‘ilish tarixini yuborish**ni bosing. Aloqa uzilsa,
+   ayni yozuvni qayta yuboring. ZIP zaxirasida `ledger/birth.csv` va asl qaydlar bor.
+
 ## Olti ko‘rinish va zaxira
 
 ### Sotuv va egalik tarixi

@@ -2,6 +2,7 @@
 
 import secrets
 from datetime import UTC, datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import Literal
 from uuid import UUID, uuid4
@@ -12,6 +13,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from sqlalchemy import exists, or_, select
 
+from app.api.birth import birth_history, offspring
 from app.api.business import SessionDep, enabled
 from app.core.auth import AdminDep, PrincipalDep
 from app.core.species import Species
@@ -79,6 +81,17 @@ TEXT = {
         "annotate": "Tumshuqni belgilash",
         "draw_box": "Tumshuq atrofida ramka chizing. Suratni bosib sudrang yoki nuqtalarni kiriting.",
         "save_box": "Yangi belgilashni saqlash",
+        "birth": "Tug‘ilish tarixi",
+        "offspring": "Bolalari",
+        "mother": "Onasi",
+        "estimated": "Taxminiy sana",
+        "exact": "Aniq sana",
+        "breed": "Zoti",
+        "female": "Urg‘ochi",
+        "male": "Erkak",
+        "unknown": "Noma’lum",
+        "growth": "Vazn o‘zgarishi",
+        "ar_weight": "AR taxmini (Trukhanovsky)",
     },
     "ru": {
         "title": "Chorvam — панель партнёров",
@@ -124,6 +137,17 @@ TEXT = {
         "annotate": "Разметить морду",
         "draw_box": "Обведите морду. Проведите по снимку или введите координаты рамки.",
         "save_box": "Сохранить новую разметку",
+        "birth": "История рождения",
+        "offspring": "Потомство",
+        "mother": "Мать",
+        "estimated": "Примерная дата",
+        "exact": "Точная дата",
+        "breed": "Порода",
+        "female": "Самка",
+        "male": "Самец",
+        "unknown": "Неизвестно",
+        "growth": "Вес по датам",
+        "ar_weight": "Оценка AR (Трухановский)",
     },
 }
 
@@ -212,6 +236,34 @@ def index(
     )
 
 
+def weight_chart(summaries):
+    series = {"scale": [], "ar_weight": []}
+    for row in summaries:
+        if row.payload.get("scale_kg"):
+            series["scale"].append((row.observed_at, Decimal(row.payload["scale_kg"])))
+        if weight := row.payload.get("weight"):
+            series["ar_weight"].append((row.observed_at, Decimal(weight["trukhanovsky_kg"])))
+    points = [point for line in series.values() for point in line]
+    if not points:
+        return {}
+    start, end = min(point[0] for point in points), max(point[0] for point in points)
+    low, high = min(point[1] for point in points), max(point[1] for point in points)
+    span = (end - start).total_seconds()
+    return {
+        name: [
+            {
+                "x": round(12 + 296 * (date - start).total_seconds() / span, 2) if span else 160,
+                "y": round(112 - 100 * float((weight - low) / (high - low)), 2) if high != low else 62,
+                "date": date.date().isoformat(),
+                "kg": str(weight),
+            }
+            for date, weight in sorted(set(line))
+        ]
+        for name, line in series.items()
+        if line
+    }
+
+
 @router.get("/panel/animals/{species}/{animal_id}")
 def profile(
     species: Species,
@@ -241,6 +293,12 @@ def profile(
         .order_by(AuditEvent.received_at.desc(), AuditEvent.id)
         .limit(100)
     ).all()
+    summaries = session.scalars(
+        select(FieldSummary)
+        .where(*clauses(FieldSummary))
+        .order_by(FieldSummary.observed_at.desc(), FieldSummary.id)
+        .limit(100)
+    ).all()
     return page(
         "profile",
         request,
@@ -254,12 +312,10 @@ def profile(
             .order_by(HealthEvent.event_date.desc())
             .limit(100)
         ).all(),
-        summaries=session.scalars(
-            select(FieldSummary)
-            .where(*clauses(FieldSummary))
-            .order_by(FieldSummary.observed_at.desc(), FieldSummary.id)
-            .limit(100)
-        ).all(),
+        summaries=summaries,
+        growth=weight_chart(summaries),
+        births=birth_history(session, species, animal_id),
+        children=offspring(session, species, animal_id, principal),
         events=events,
         can_finance=principal.role in {"admin", "bank_officer"},
     )
