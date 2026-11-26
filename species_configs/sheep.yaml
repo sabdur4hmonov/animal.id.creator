@@ -1,12 +1,12 @@
 species: sheep
 enabled: false
-config_version: 3
+config_version: 4
 numbering:
   prefix: S
   digits: 8
   series_letters: 2
 model:
-  checkpoint: models/sheep/yolov8n-muzzle.pt
+  checkpoint: models/sheep/fasterrcnn-muzzle.pt
   class_name: muzzle
   confidence: 0.5
   image_size: 640

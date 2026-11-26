@@ -1,10 +1,10 @@
 import hashlib
-import sys
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
+from app.services import detection
 from app.services.detection import DetectionUnavailable, FramingError, NoseDetector, crop_box
 
 
@@ -28,28 +28,56 @@ def test_model_must_have_muzzle_class(tmp_path, sharp, config, monkeypatch):
     path = tmp_path / config.model.checkpoint
     path.parent.mkdir(parents=True)
     path.write_bytes(b"test checkpoint placeholder")
-    monkeypatch.setitem(
-        sys.modules, "ultralytics", SimpleNamespace(YOLO=lambda *a, **k: SimpleNamespace(names={0: "cow"}))
-    )
+    monkeypatch.setattr(detection, "load_checkpoint", lambda _: SimpleNamespace(names={1: "cow"}))
     with pytest.raises(DetectionUnavailable, match="configured muzzle class"):
         NoseDetector(tmp_path).detect(sharp, config)
 
 
 def synthetic_model():
     # Mock tensors/inference only; no real checkpoint or animal accuracy is implied.
-    tensor = SimpleNamespace(cpu=lambda: SimpleNamespace(tolist=lambda: [200, 140, 400, 340]))
-
-    class Boxes:
-        def __init__(self):
-            self.xyxy = [tensor]
-            self.conf = [SimpleNamespace(cpu=lambda: 0.9)]
-
-        def __len__(self):
-            return 1
-
     return SimpleNamespace(
-        names={0: "muzzle"}, predict=lambda *args, **kwargs: [SimpleNamespace(boxes=Boxes())]
+        names={0: "__background__", 1: "muzzle"},
+        predict=lambda *args: {
+            "boxes": np.array([[200, 140, 400, 340]]),
+            "labels": np.array([1]),
+            "scores": np.array([0.9]),
+        },
     )
+
+
+@pytest.mark.parametrize(
+    ("labels", "scores", "failure"),
+    [
+        ([2, 1], [0.99, 0.49], "no_muzzle_detected"),
+        ([1, 1], [0.50, 0.91], "multiple_muzzles_detected"),
+        ([1, 2], [0.50, 0.99], None),
+    ],
+)
+def test_select_configured_class_and_threshold(tmp_path, sharp, config, monkeypatch, labels, scores, failure):
+    path = tmp_path / config.model.checkpoint
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"synthetic fixture")
+
+    def predict(image, image_size):
+        assert image is sharp and image_size == config.model.image_size
+        return {"boxes": [[200, 140, 400, 340], [220, 180, 420, 380]], "labels": labels, "scores": scores}
+
+    model = SimpleNamespace(names={0: "__background__", 1: "muzzle", 2: "cow"}, predict=predict)
+    monkeypatch.setattr(detection, "load_checkpoint", lambda _: model)
+    detector = NoseDetector(tmp_path)
+    if failure:
+        with pytest.raises(FramingError, match=failure):
+            detector.detect(sharp, config)
+    else:
+        assert detector.detect(sharp, config).metadata["confidence"] == config.model.confidence
+
+
+def test_corrupt_existing_checkpoint_is_unavailable(tmp_path, sharp, config):
+    path = tmp_path / config.model.checkpoint
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"not a tensor checkpoint")
+    with pytest.raises(DetectionUnavailable, match="could not be loaded"):
+        NoseDetector(tmp_path).detect(sharp, config)
 
 
 def test_checkpoint_changed_during_load_is_not_cached(tmp_path, sharp, config, monkeypatch):
@@ -62,14 +90,12 @@ def test_checkpoint_changed_during_load_is_not_cached(tmp_path, sharp, config, m
         path.write_bytes(b"replacement synthetic weights")
         return model
 
-    monkeypatch.setitem(sys.modules, "ultralytics", SimpleNamespace(YOLO=changing_loader))
+    monkeypatch.setattr(detection, "load_checkpoint", changing_loader)
     detector = NoseDetector(tmp_path)
     with pytest.raises(DetectionUnavailable, match="changed while loading"):
         detector.detect(sharp, config)
     assert detector._models == {}
-    monkeypatch.setitem(
-        sys.modules, "ultralytics", SimpleNamespace(YOLO=lambda *args, **kwargs: synthetic_model())
-    )
+    monkeypatch.setattr(detection, "load_checkpoint", lambda _: synthetic_model())
     result = detector.detect(sharp, config)
     assert result.metadata["checkpoint_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -85,7 +111,7 @@ def test_checkpoint_replacements_evict_old_weights_and_record_loaded_digest(
         calls.append(path.read_bytes())
         return synthetic_model()
 
-    monkeypatch.setitem(sys.modules, "ultralytics", SimpleNamespace(YOLO=loader))
+    monkeypatch.setattr(detection, "load_checkpoint", loader)
     detector = NoseDetector(tmp_path)
     for content in [b"synthetic 1", b"synthetic weights 2", b"synthetic weights version 3"]:
         path.write_bytes(content)

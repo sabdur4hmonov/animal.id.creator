@@ -5,7 +5,6 @@ import 'package:biolivestock_capture/demo_home.dart';
 import 'package:biolivestock_capture/local_profiles.dart';
 import 'package:biolivestock_capture/localization.dart';
 import 'package:biolivestock_capture/offline_queue.dart';
-import 'package:biolivestock_capture/profile_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -172,15 +171,18 @@ void main() {
           if (find.byType(CircularProgressIndicator).evaluate().isEmpty) break;
         }
         expect(find.byType(CircularProgressIndicator), findsNothing);
-        if (find.byType(ProfileCard).evaluate().isEmpty) {
-          await tester.drag(find.byType(ListView).first, const Offset(0, -300));
-          await tester.pump();
-        }
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         final tag = find.text(seeded.profiles.first.tag);
-        await tester.ensureVisible(tag);
-        await tester.tap(tag);
+        await tester.scrollUntilVisible(
+          tag,
+          160,
+          scrollable: find.byType(Scrollable),
+        );
+        await Scrollable.ensureVisible(tester.element(tag), alignment: 0.5);
+        await tester.pumpAndSettle();
+        expect(tag.hitTestable(), findsOneWidget);
+        await tester.tap(tag.hitTestable());
         await tester.pumpAndSettle();
         expect(find.byType(DemoProfile), findsOneWidget);
         expect(find.byType(DemoDisclosure), findsOneWidget);

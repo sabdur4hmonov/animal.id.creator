@@ -8,6 +8,7 @@ psycopg[binary]>=3.2,<4
 alembic>=1.14,<2
 PyYAML>=6.0.2,<7
 numpy>=2.0,<3
-opencv-python>=5.0,<6
+opencv-python-headless>=5.0,<6
 Pillow>=11.1,<13
-ultralytics>=8.3,<9
+torch==2.14.1
+torchvision==0.29.1

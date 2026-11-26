@@ -1,11 +1,11 @@
 {
     "species_configs-cattle.yaml": {
         "source": "species_configs/cattle.yaml",
-        "sha256": "453a5fe63581f10f934cee154eeeae00731313ec02c2588572385ae8d0895c5f"
+        "sha256": "4c7f29a07c16ef5a839be1739d70cfe199f93dc4903512c41f6fa2b89441be99"
     },
     "species_configs-sheep.yaml": {
         "source": "species_configs/sheep.yaml",
-        "sha256": "8ca7c77d314979c032ad99726b9e9b96f1fa7f43ea61ec522e4210a4acb048ce"
+        "sha256": "fb13205bf11d943b8a726a8f8de0dff06342309022625e2b0817cc049bba53e6"
     },
     "business_configs-cattle.yaml": {
         "source": "business_configs/cattle.yaml",

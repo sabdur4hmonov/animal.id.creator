@@ -10,7 +10,7 @@ oldidan joylashuv, QQS, backup va qo‘llab-quvvatlashni yozma tasdiqlash kerak.
 O‘zbekistondagi bitta Linux VPS: HTTPS kirish qatlami → mavjud FastAPI
 konteyneri → ichki PostgreSQL; original rasmlar alohida doimiy diskda.
 Boshlang‘ich mo‘ljal **4 vCPU, 8 GB RAM, 100–150 GB SSD**. Kichikroq
-4 GB variant faqat yuklama o‘lchangach; mavjud CPU Torch/Ultralytics paketlari
+4 GB variant faqat yuklama o‘lchangach; mavjud CPU PyTorch/torchvision paketlari
 ham RAM oladi. Muzzle checkpoint hali yo‘q: `pending_model`, GPU kerak emas.
 Bu quvvat tanlovi o‘lchangan server benchmarki yoki xizmat kafolati emas.
 

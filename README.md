@@ -43,7 +43,7 @@ is Apache-2.0, with **separate binary/AAR terms** in
 [ARCore Additional Terms](https://developers.google.com/ar/develop/terms).
 See [NOTICE](NOTICE) for sources/license distinctions. No Cloud/Geospatial service.
 
-Cattle data collection API: native camera capture, image quality feedback, optional YOLOv8n muzzle cropping, filesystem images and PostgreSQL metadata. Sheep configuration exists but is disabled. Authenticated registration/status controls, exact-image reuse review and immutable scan provenance are available. Offline cattle embedding/matching experiments are in `research/`; they do not provide validated production identity decisions. Public/cloud deployment and CI/CD are not implemented; an isolated local HTTPS pilot kit is tested.
+Cattle data collection API: native camera capture, image quality feedback, optional torchvision Faster R-CNN muzzle cropping, filesystem images and PostgreSQL metadata. Sheep configuration exists but is disabled. Authenticated registration/status controls, exact-image reuse review and immutable scan provenance are available. Offline cattle embedding/matching experiments are in `research/`; they do not provide validated production identity decisions. Public/cloud deployment and CI/CD are not implemented; an isolated local HTTPS pilot kit is tested.
 
 ## Run the backend
 
@@ -63,7 +63,7 @@ cd 'D:\Coding projects\moliddetector\backend'
 docker compose up --build
 ```
 
-Legacy `docker-compose up --build` works too. Compose starts PostgreSQL, waits for it to be healthy, applies Alembic migrations, then serves the API on port 8000. The first build downloads CPU PyTorch and Ultralytics dependencies and may take several minutes. No GPU is required.
+Legacy `docker-compose up --build` works too. Compose starts PostgreSQL, waits for it to be healthy, applies Alembic migrations, then serves the API on port 8000. The first build downloads CPU PyTorch and torchvision wheels and may take several minutes. No GPU is required.
 
 - Health: http://localhost:8000/health
 - Interactive API: http://localhost:8000/docs
@@ -137,7 +137,7 @@ Back up before upgrading the backend; startup applies additive Alembic 0005.
 
 No trained cattle muzzle checkpoint was supplied. This repository therefore starts in useful collection mode: quality-approved originals are saved with `crop_status=pending_model` and `crop_path=null`. It does **not** pretend a center crop or a full cow box is a detected nose.
 
-Place a trusted, custom-trained **YOLOv8n detection checkpoint** at `models/cattle/yolov8n-muzzle.pt`, trained with class name `muzzle`, or edit `species_configs/cattle.yaml` to match your checkpoint path and class. Binary weights are ignored by Git. The detector activates on subsequent uploads when the file is present; restart the backend after config changes. Wrong class names or invalid weights return 503. No muzzle, multiple muzzles, poor framing or failed crop QC return 422. Existing pending samples are not automatically reprocessed.
+Place a trusted, custom-trained **version 1 torchvision muzzle checkpoint** at `models/cattle/fasterrcnn-muzzle.pt`, trained with class name `muzzle`, or edit `species_configs/cattle.yaml` to match your checkpoint path and class. The checkpoint contains `format_version`, `architecture`, `classes` (background at index 0), and a strict tensor-only `state_dict`. Binary weights are ignored by Git. The runtime downloads neither detector nor backbone weights. The detector activates on subsequent uploads when the file is present; restart the backend after config changes. Wrong class names or invalid weights return 503. No muzzle, multiple muzzles, poor framing or failed crop QC return 422. Existing pending samples are not automatically reprocessed.
 
 Both YAMLs hold the same model, crop and quality structure. To add sheep later, supply its weights, calibrate its config and enable it; application code and database already carry `species` throughout. Thresholds are first-pass heuristics and need validation against real farm captures.
 

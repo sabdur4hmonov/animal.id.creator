@@ -76,12 +76,14 @@ https://docs.flutter.dev/deployment/flavors
 https://developer.android.com/build/build-variants
 No additional library is introduced by the guide/demo implementation.
 
-Existing detector dependency boundary (reviewed 2026-11-12)
-backend/requirements.txt already pins Ultralytics. Its upstream licensing page
-offers AGPL-3.0 and Enterprise options: https://www.ultralytics.com/license
-This is not a permissively licensed dependency. No new GPL/AGPL package was
-introduced by the pilot backlog, but the complete existing backend cannot be
-described as GPL/AGPL-free. Before commercial detector deployment, Sardorbek must
-resolve the licensing/product choice; no paid license or project relicensing
-was authorized or performed. The current muzzle checkpoint remains absent.
-
+Muzzle detector (2026-11-26)
+Torchvision 0.29.1 Faster R-CNN MobileNetV3-Large 320 FPN uses BSD-3-Clause
+code with existing CPU PyTorch 2.14.1. It fits CPU inference and shares its
+model builder with training tooling. Both pretrained weight sources are disabled.
+The runtime and Linux package lock omit Ultralytics and its unused dependency
+closure. Review OS and bundled binary component licenses separately.
+https://github.com/pytorch/vision/blob/v0.29.1/LICENSE
+https://docs.pytorch.org/vision/0.29/models/generated/torchvision.models.detection.fasterrcnn_mobilenet_v3_large_320_fpn.html
+Retained upstream notice: docs/licenses/torchvision-0.29.1.txt.
+OpenCV uses the same version of its headless distribution for server QC.
+https://pypi.org/project/opencv-python-headless/5.0.0.93/

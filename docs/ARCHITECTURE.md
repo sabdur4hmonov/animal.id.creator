@@ -15,7 +15,7 @@ model assets, not a new detector/storage endpoint or species-specific crop branc
 The current collection UI deliberately targets cattle. Goats are not implemented.
 
 `backend/app/models/` is SQLAlchemy, while ignored `models/<species>/` is binary
-weights. YOLO filters exactly one configured muzzle class, checks/pads/clips the
+weights. Torchvision Faster R-CNN filters exactly one configured muzzle class, checks/pads/clips the
 box and QC-checks the crop. COCO cow boxes are not nose models. No trained muzzle
 checkpoint exists: accepted original is `pending_model`, not a confirmed muzzle
 or animal identity. A present broken model is unavailable rather than silently
@@ -119,8 +119,8 @@ stay review-only/not_assessed; real labeled cattle/attack data, scale calibratio
 phone checks and partner/server decisions are the remaining validation gates.
 See ROADMAP.md, STATUS_FOR_PITCH.md, ACCESS_ROLES.md and DEPLOY_RUNBOOK.md.
 
-Existing dependency boundary: backend/requirements.txt retains Ultralytics from
-the original detector stack. Its upstream offers AGPL/Enterprise options
-(https://www.ultralytics.com/license); the whole backend is not GPL/AGPL-free.
-No new copyleft dependency, paid license or project relicensing was introduced.
-Resolving commercial detector licensing is an external product/legal decision.
+The detector uses torchvision MobileNetV3 Faster R-CNN. The versioned tensor
+checkpoint is loaded with weights_only and the SHA-256 identifies the exact
+byte stream used to build the cached model. Both pretrained weight sources are
+disabled. The Linux runtime lock excludes Ultralytics and preserves the CPU
+PyTorch/torchvision pins. See NOTICE for the detector license and scope.

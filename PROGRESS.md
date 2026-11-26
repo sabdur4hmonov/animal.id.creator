@@ -1,31 +1,80 @@
 # Chorvam — persistent project memory
 
-Updated **2026-11-13, Asia/Tashkent**. Root: `D:\Coding projects\moliddetector`.
+Updated **2026-11-26, Asia/Tashkent**. Root: `D:\Coding projects\moliddetector`.
 At every new session read this file and `docs/OFFLINE_FIELD_GUIDE.md`, inspect live
 Git, and update this file before stopping/context exhaustion. Past contradictory
 snapshots are preserved in `docs/history/PROGRESS_THROUGH_2026-11-12.md`.
 
 ## Exact current stop point
 
-**All nine agreed backlog items are built, validated and published.** Final
-feature commit **ece14c8**, ordinary origin main push succeeded 2026-11-13.
-Publication audit: **406 tracked files, zero secret/credential/personal-phone
-findings**, all data/secrets/APK/weight ignore probes true. Evidence snapshot
-`data/dev/chorvam-final-publication-audit-20261113.json`. Live Git after feature
-push was clean, ahead/behind **0/0**; exact output below. This final memory update
-is a documentation-only checkpoint after that successful feature push.
-Full checks completed 2026-11-12: **210 Flutter tests, 253 backend/tool tests,
-analyzer and Ruff clean**. Both prod/demo ARM64 builds passed. On 2026-11-13
-personally rechecked live Git, completed logs, actual APK SHA-256 and every
-bundled YAML/catalog byte; only documentation changed after those checks.
-Final cleanup refreshed ROADMAP/ARCHITECTURE and STATUS_FOR_PITCH, archived dated
-progress notes, and fixed receipt-backed mobile vet badge. Seven targeted health
-tests cover four locales at 320×720 / 200%, mismatched receipt/role rejection and
-unchanged original event bytes. No phone/adb, purchase, project relicensing,
-normal/live stack modification, real data deletion or ID change.
-**Stop feature work.** Next useful work is the real field/device/server/licensing
-gates listed below, not another speculative module. No routine code decision
-is waiting for Sardorbek.
+**New eight-item backlog authorized 2026-11-26**, attachment
+`48c9bdd0-d83f-4558-a927-3a2d271a8909/Pasted text.txt`. The old stop instruction
+applied only to the completed nine-item backlog below. Live Git initially clean,
+HEAD bb5d380, fetched origin/main 0/0. No AGENTS.md found.
+Work in order: (1) permissive detector replacing Ultralytics; (2) admin append-only
+muzzle annotations/animal-disjoint COCO export/training/evaluation; (3) corrected
+birth records and separate scale/AR growth lines; (4) opt-in constrained background
+sync, never automatic L→MAA; (5) evidence-only field reports/export; (6) four-language
+privacy/consent; (7) monotonic release versions, existing signer; (8) final audit.
+Each milestone: all Flutter/backend tests/analyze/Ruff, both release flavors/SHA,
+local commit, publication audit, fetch gate, ordinary origin main push. No adb,
+phone, purchase/account, data deletion, real-ID/live-stack/signing-key changes.
+
+**Item 1 implemented and Docker-verified.** Torchvision Faster R-CNN MobileNetV3
+320 FPN BSD-3 replaces Ultralytics. Versioned strict state_dict checkpoint and
+both pretrained weight sources disabled. Existing CPU torch/vision pins remain.
+Species config v4 has fasterrcnn-muzzle.pt paths and unchanged QC/crop rules.
+Cattle active, sheep disabled. No actual trained checkpoint; pending_model.
+Linux lock recomputed from installed metadata and Linux CPython 3.12 extras.
+Removed 22 obsolete pins. The pinned apt libexpat1 version had disappeared from
+Debian repositories. Switched OpenCV to its same-version headless wheel and
+removed obsolete GUI apt lock. Fresh pinned-base Docker build and pip check pass.
+Image `chorvam-permissive-detector:20261126`, `sha256:4f9b78129603cfe18e509f16d94597f3643638c6e0f0648e2e1a349ecba68466`.
+Linux network-disabled synthetic inference and QR decode pass; missing/corrupt
+checkpoints distinguished. Loopback :18001 isolated Docker/PostgreSQL health,
+synthetic JPEG QC, original SHA, pending_model and exact retry verified.
+Logs `data/dev/permissive-detector-{image-build,runtime}.log` and
+`data/dev/chorvam-detector-20261126-{health,upload}.log`. No normal stack changes.
+Exact stage 1 snapshot: 257 pytest passed, Ruff and Flutter analyzer clean,
+210 Flutter tests passed. Demo widget test now scrolls to the target and
+checks hit testing at large text size. Flutter's bundle uses hashes of the raw
+YAML bytes. Final release used Git's LF YAML and the regenerated manifest.
+Three focused config/hash tests passed again with the LF bytes.
+Both APKs verified against all four source configs and four locales, with
+package IDs, version, existing signer and demo INTERNET removal checked.
+
+| Stage 1 APK (under ignored data/artifacts) | SHA-256 |
+|---|---|
+| `chorvam-detector-prod-lf-20261126/app-prod-release.apk` | `6f22aa2a52a6fb9cf62d83d9c0dd9959944bbb9a1ec780669a34e495a648d4a1` |
+| `chorvam-detector-demo-lf-20261126/app-demo-release.apk` | `e8b845194b955287877d782a515a7241861db306cb7b1b0c14f17c2ae6eb2496` |
+
+Physical device behavior remains unverified. This milestone is ready for the
+publication audit. Earlier build artifacts before the LF fix are superseded.
+
+**Item 2 built and synthetic-only validated.** Admin-only original JPEG frame
+annotation with pointer and manual coordinates, append-only migration 0010,
+actor/time/revision/original SHA, idempotent frozen payload. COCO export latest
+revision with animal-disjoint splits and cross-ID image digest rejection, CPU/CUDA
+trainer gives checkpoint/SHA/precision/recall/mAP with denominators. Linux CPU
+smoke trained one synthetic box and evaluated two separate synthetic boxes. Test
+mAP 0; tiny geometry fixture is only a pipeline smoke, no real training or
+accuracy. Proof `data/dev/muzzle-synthetic-training.log`; outputs ignored under
+`data/muzzle/synthetic-run-20261126`. Dedicated PostgreSQL :18001 (migration 0010)
+admin denial/replay/three-identity COCO export and append-only UPDATE rejection
+pass. Actual browser drag and phone runtime unverified. Stage 2 exact source
+snapshot 260 pytest and Ruff clean after import ordering. Flutter/APKs and
+commit/push still pending. Isolated source `data/dev/muzzle-stage2-source-20261126`
+contains stage 2 versions of panel.py/profile.html/alembic/env.py; do not stage
+current versions of these three files in item 2 (they include item 3 drafts).
+
+**Item 3 drafted** additive birth API/model/migration and panel lineage/chart.
+Targeted server birth/panel/migration checks 7 pass. Mobile birth and chart
+source in ignored draft folder above, intentionally disconnected for exact item
+1–2 tests. Next integrate screens, CSV/ZIP and localization, test end-to-end.
+Items 4–7 have partial drafts (background worker and UI, field-report calculation
+and export, four-language privacy policy and screens, Play readiness doc). Their
+integration, tests, release/push are pending. Item 8 pending. Current original
+main bb5d380, origin 0/0 at last check. No phone or adb.
 
 ## Completed backlog
 
@@ -109,9 +158,8 @@ Synthetic widget tests are not physical Android camera/AR/biometric field result
   Demo suffix .demo, no network/camera/AR actions. Sample dates/IDs/photos are not
   animal evidence; original vector/JPEG artwork, no third-party animal photos.
 - HTTPS uses pinned Caddy 2.11.9 Apache-2.0; new backlog libraries are permissive.
-  **Existing Ultralytics is AGPL/Enterprise, not permissive** (upstream in NOTICE).
-  No paid license or project relicensing; commercial detector licensing/product
-  choice remains external. Do not claim the entire backend is GPL/AGPL-free.
+  New detector uses BSD-3-Clause torchvision. Ultralytics removed from the Python
+  runtime and lock. Other OS and binary component obligations are separate.
 - Official ARCore sample code Apache-2.0 is distinct from SDK binary terms. NOTICE
   retains sources/licenses; renderer original, no unlicensed GitHub code copied.
 - File-mounted DATABASE_URL_FILE must be read by API, Alembic and independent CLI.
@@ -150,8 +198,7 @@ no counted attempts or accuracy. Six-November is a date, not six successes.
 Latest-APK physical runtime/AR suitability remains unverified. Collect by
 DATA_COLLECTION_GUIDE/OFFLINE_FIELD_GUIDE; do not invent accuracy or photo weight.
 Public server/domain/offsite destination and partner access/legal permissions
-require Sardorbek; no purchase/account. Existing Ultralytics licensing choice
-must be resolved before commercial detector rollout. No routine code decision
+require Sardorbek; no purchase/account. Real weights and their training-data provenance are still required before rollout. No routine code decision
 needs his input now; these are the genuine outstanding external decisions.
 
 ## Git evidence — after final feature push, 2026-11-13

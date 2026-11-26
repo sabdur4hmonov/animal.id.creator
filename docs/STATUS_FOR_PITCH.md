@@ -17,7 +17,7 @@ repo ichidagi fayllar; test rasmlari va server yozuvlari sintetik.
 | Mol IDsi va profil/rasmlar tarixi | **Hozir:** lokal L-ID, birka/laqab, suratlar, o‘lchov/tarozi tarixi. Kanonik server MAA-seriyasi, reset/reuse yo‘q. ID raqami biometrik isbot emas. | `mobile/lib/field_store.dart`, `local_profiles.dart`, `profile_views.dart`; `mobile/test/field_home_test.dart`; `backend/tests/test_registry.py` |
 | Qayta skanda o‘sha molni topish | **Sinovda:** oflayn ORB geometrik signal, top nomzodlarni odam tasdiqlaydi; avtomatik ID tanlash/birlashtirish yo‘q. Haqiqiy TP/FP/FN va tezlik hali o‘lchanmagan. | `mobile/lib/advisory_scan.dart`; Android `AdvisoryOrb.kt`; `mobile/test/advisory_scan_test.dart`; `business_configs/cattle.yaml` |
 | Chuqur AI/biometrik matching | **Rejada (mahsulotda):** `research/`da alohida offline embedding/evaluation vositalari bor. Tayyor model, ishlab chiqarish endpointi yoki tekshirilgan aniqlik yo‘q. | `research/biolivestock_research/embedding.py`, `matching.py`; `research/tests/test_embedding.py`, `test_matching.py` |
-| Tumshuqni avtomatik kesish | **Sinovda:** species-aware YOLO wrapper bor; trained muzzle checkpoint yo‘q, sifatdan o‘tgan original `pending_model` saqlanadi. Oddiy cow detector nose modeli o‘rniga ishlatilmaydi. | `backend/app/services/detection.py`, `species_configs/cattle.yaml`; `backend/tests/test_quality.py`; `tools/verify_pilot_deployment.py` |
+| Tumshuqni avtomatik kesish | **Sinovda:** species-aware torchvision Faster R-CNN wrapper bor; trained muzzle checkpoint yo‘q, sifatdan o‘tgan original `pending_model` saqlanadi. Oddiy cow detector nose modeli o‘rniga ishlatilmaydi. | `backend/app/services/detection.py`, `species_configs/cattle.yaml`; `backend/tests/test_detection.py`; `tools/verify_pilot_deployment.py` |
 | Internetsiz ishlash va kechqurun serverga yuborish | **Hozir:** lokal saqlash, ZIP/CSV, muzlatilgan idempotent so‘rovlar, qo‘lda L→MAA va upload. Avtomatik fon sinxronlash yo‘q. Rasmlar, sog‘liq, egalik va profil xulosalari alohida yuboriladi. | `mobile/lib/offline_queue.dart`, `local_registration.dart`, `profile_sync.dart`; `mobile/test/local_registration_test.dart`, `profile_sync_test.dart`, `queue_backup_test.dart` |
 | Molning butun hayoti/tug‘ilish/o‘sish grafigi | **Rejada:** hozir ayrim tarixlar bor; maxsus tug‘ilish qaydi, to‘liq o‘sish grafigi va farm-to-table mahsulot partiyasi zanjiri qurilmagan. | Mavjud chegarasi: `mobile/lib/profile_views.dart`, `health_records.dart`, `ownership_records.dart`; alohida birth/growth moduli yo‘q |
 | Kasallik, emlash, davolash, veterinar ko‘rigi | **Hozir:** oflayn append-only hodisalar va tuzatuvchi qaydlar, MAA uchun idempotent sync. Tasdiqlangan belgi faqat serverning `veterinar` roli yozganida; ism kiritishning o‘zi tasdiq emas. Tashxis modeli yo‘q. | `mobile/lib/health_records.dart`, `health_screen.dart`; `backend/app/api/health.py`; `mobile/test/health_sync_test.dart`; `backend/tests/test_health.py`, `test_roles.py` |
@@ -60,8 +60,7 @@ JPEGlar va qayta skan qarorlarini yig‘ish; tiniqlik/rad etish/vaqtni sanash;
 mustaqil tarozi va o‘lchovlarni yozish. Pul/akkaunt talab qiladigan server va
 hamkor ruxsatlari kelishilgach runbook orqali alohida deploy qilinadi.
 
-Litsenziya chegarasi: backenddagi avvaldan mavjud Ultralytics AGPL/Enterprise
-variantlarida; butun stackni GPL/AGPL-free deb bo‘lmaydi. Yangi copyleft paket
-qo‘shilmadi. Tijoriy detector uchun litsenziya/mahsulot qarori Sardorbekniki;
-hech narsa sotib olinmadi yoki qayta litsenziyalanmadi. Manba: [upstream
-litsenziya sahifasi](https://www.ultralytics.com/license).
+Tumshuq detektori BSD-3-Clause litsenziyali torchvision Faster R-CNN’ga o‘tdi.
+Ultralytics backend Python lockidan olib tashlandi. Qolgan OS va binary
+komponentlar litsenziyalari alohida. Haqiqiy tumshuq modeli uchun belgilangan
+dala ma’lumoti kerak. [Torchvision litsenziyasi](https://github.com/pytorch/vision/blob/v0.29.1/LICENSE)

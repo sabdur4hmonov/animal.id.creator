@@ -1,4 +1,4 @@
-"""Species-configured YOLOv8n inference; no implicit weights download or fake crop."""
+"""Species-configured permissive torchvision inference; no implicit downloads."""
 
 import hashlib
 from dataclasses import dataclass
@@ -8,6 +8,7 @@ from threading import Lock
 import numpy as np
 
 from app.core.species import CropConfig, SpeciesConfig
+from app.services.muzzle_model import ARCHITECTURE, load_checkpoint
 
 
 class DetectionUnavailable(Exception):
@@ -64,11 +65,10 @@ class NoseDetector:
         return (str(path), stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size, stat.st_ino)
 
     def _load(self, path: Path, key: tuple):
-        from ultralytics import YOLO
-
-        # Hash both sides of deserialization: the recorded digest must describe loaded weights.
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        model = YOLO(str(path), task="detect")
+        # Deserialize exactly the bytes whose digest is retained, not a second file read.
+        content = path.read_bytes()
+        digest = hashlib.sha256(content).hexdigest()
+        model = load_checkpoint(content)
         if self._fingerprint(path) != key or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise DetectionUnavailable("Checkpoint changed while loading; retry after installation completes")
         # Replacing weights must not retain every historical model in process memory.
@@ -80,35 +80,44 @@ class NoseDetector:
         path = self.checkpoint(config)
         if not path.is_file():
             return None
-        # Ultralytics predictor instances are stateful; serialize model access.
+        # Transform size and cached modules are shared; serialize model access.
         with self._lock:
             try:
                 key = self._fingerprint(path)
                 if key not in self._models:
                     self._load(path, key)
                 model, digest = self._models[key]
-                matches = [i for i, name in model.names.items() if name == config.model.class_name]
+                matches = [i for i, name in model.names.items() if i > 0 and name == config.model.class_name]
                 if len(matches) != 1:
                     raise DetectionUnavailable("Checkpoint must contain the configured muzzle class")
-                result = model.predict(
-                    image,
-                    conf=config.model.confidence,
-                    classes=matches,
-                    imgsz=config.model.image_size,
-                    device="cpu",
-                    verbose=False,
-                )[0]
+                result = model.predict(image, config.model.image_size)
+                boxes = np.asarray(result["boxes"], dtype=float)
+                scores = np.asarray(result["scores"], dtype=float)
+                labels = np.asarray(result["labels"])
+                count = len(scores)
+                if (
+                    boxes.shape != (count, 4)
+                    or scores.shape != (count,)
+                    or labels.shape != (count,)
+                    or not np.isfinite(boxes).all()
+                    or not np.isfinite(scores).all()
+                    or (scores < 0).any()
+                    or (scores > 1).any()
+                    or not np.issubdtype(labels.dtype, np.integer)
+                    or any(label not in model.names for label in labels)
+                ):
+                    raise DetectionUnavailable("Invalid detector output")
+                selected = np.flatnonzero((labels == matches[0]) & (scores >= config.model.confidence))
             except DetectionUnavailable:
                 raise
             except Exception as exc:
                 raise DetectionUnavailable("Checkpoint could not be loaded or used") from exc
-            boxes = result.boxes
-            if boxes is None or len(boxes) == 0:
+            if len(selected) == 0:
                 raise FramingError("no_muzzle_detected")
-            if len(boxes) != 1:
+            if len(selected) != 1:
                 raise FramingError("multiple_muzzles_detected")
-            box = boxes.xyxy[0].cpu().tolist()
-            confidence = float(boxes.conf[0].cpu())
+            box = boxes[selected[0]].tolist()
+            confidence = float(scores[selected[0]])
             crop, bounds = crop_box(image, box, config.crop)
             return DetectionResult(
                 crop=crop,
@@ -120,5 +129,8 @@ class NoseDetector:
                     "class_name": config.model.class_name,
                     "checkpoint": config.model.checkpoint,
                     "checkpoint_sha256": digest,
+                    "architecture": ARCHITECTURE,
+                    "image_size": config.model.image_size,
+                    "checkpoint_size_bytes": key[3],
                 },
             )

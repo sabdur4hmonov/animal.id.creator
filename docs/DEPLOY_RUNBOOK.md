@@ -13,7 +13,7 @@ clone uchun ham disk ajrating. Shu ishlar tayyor bo‘lmaguncha public deploy yo
 
 Yangi Linux serverda Docker Engine + Compose v2 va Python 3.12+ kerak.
 [Dockerning rasmiy Ubuntu tartibi](https://docs.docker.com/engine/install/ubuntu/).
-Hostda Torch/Ultralytics o‘rnatish shart emas; backup/monitor standart Python
+Hostda PyTorch/torchvision o‘rnatish shart emas; backup/monitor standart Python
 bilan ishlaydi. Faqat SSH va 80/443 kirishi ochiladi; PostgreSQL/API host porti yo‘q.
 
 ## 2. Kod, yangi maxfiy fayllar va disk
