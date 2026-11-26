@@ -359,6 +359,34 @@ separation depends on the pilot partner's agreed boundary. Sheep remains disable
 and goats remain outside the registry until dedicated data and validation exist.
 iOS release verification needs macOS and a signing environment.
 
+## Final Git publication evidence
+
+Captured live after publishing the Stage 8 code and release receipts.
+This snapshot precedes the documentation-only commit that records it.
+Publication audit found no forbidden paths, secret signatures, credential
+assignments requiring review, or personal phone numbers in the reviewed
+tracked and outgoing blobs. APKs, checkpoint weights and field data stay
+ignored. The main branch was updated by ordinary fast-forward.
+
+```text
+git status --short --branch
+## main...origin/main
+
+git log -3 --oneline
+30e0bc2 Audit detector thresholds and enforce background network constraints
+a7eaf0b Use monotonic Android release versions and document Play readiness
+12f39e2 Require local consent and serve a four-language privacy policy
+
+git remote -v
+origin	https://github.com/sabdur4hmonov/animal.id.creator.git (fetch)
+origin	https://github.com/sabdur4hmonov/animal.id.creator.git (push)
+
+git rev-list --left-right --count HEAD...origin/main
+0	0
+```
+
+Recheck clean status and 0/0 after the memory commit. The backlog ends here.
+
 ## Historical Git evidence — 2026-11-13
 
 Captured live before this documentation-only memory checkpoint. No assumption
