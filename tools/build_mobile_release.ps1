@@ -1,9 +1,18 @@
 param(
     [ValidateSet('prod','demo')][string]$Flavor='prod',
-    [Parameter(Mandatory=$true)][ValidatePattern('^chorvam-[a-z0-9-]+$')][string]$Milestone
+    [Parameter(Mandatory=$true)][ValidatePattern('^chorvam-[a-z0-9-]+$')][string]$Milestone,
+    [ValidateRange(0,2100000000)][int]$PreviousVersionCode=0
 )
 $ErrorActionPreference='Stop'
 $repository=Split-Path $PSScriptRoot -Parent
+$versionLine=@(Select-String -LiteralPath (Join-Path $repository 'mobile/pubspec.yaml') -Pattern '^version:\s*(?<name>\d+\.\d+\.\d+)\+(?<code>[1-9]\d*)\s*$')
+if($versionLine.Count -ne 1){throw 'Set pubspec version to MAJOR.MINOR.PATCH+VERSION_CODE'}
+$match=$versionLine[0].Matches[0]
+$expectedVersion=$match.Groups['name'].Value
+$expectedVersionCode=[long]$match.Groups['code'].Value
+if($expectedVersionCode -gt 2100000000 -or $expectedVersionCode -le $PreviousVersionCode){
+    throw 'The Android version code must be greater than the last distributed build and within the Play limit'
+}
 $destination=Join-Path $repository "data/artifacts/$Milestone"
 if(Test-Path -LiteralPath $destination){throw 'Choose a new artifact folder; existing artifacts are retained'}
 $androidSdk=$env:ANDROID_SDK_ROOT
@@ -12,10 +21,16 @@ $buildTools=Get-ChildItem -LiteralPath (Join-Path $androidSdk 'build-tools') -Di
     Where-Object Name -Match '^\d+\.\d+\.\d+$' |
     Sort-Object {[version]$_.Name} -Descending | Select-Object -First 1
 if(-not $buildTools){throw 'Android SDK build-tools not found'}
-$task=':app:assemble'+(Get-Culture).TextInfo.ToTitleCase($Flavor)+'Release'
-Push-Location (Join-Path $repository 'mobile/android')
+Push-Location (Join-Path $repository 'mobile')
 try {
-    & ./gradlew.bat $task '-Psplit-per-abi=true' '-Ptarget-platform=android-arm64' '-Pforce-version-code-ignoring-abi=true'
+    # Flutter refreshes its version metadata before Gradle reads it.
+    $flutterArgs=@(
+        '--no-version-check','build','apk','--no-pub','--release','--flavor',$Flavor,
+        "--build-name=$expectedVersion","--build-number=$expectedVersionCode",
+        '--target-platform=android-arm64','--split-per-abi',
+        '--android-project-arg=force-version-code-ignoring-abi=true'
+    )
+    & flutter @flutterArgs
     if($LASTEXITCODE -ne 0){throw 'Release build failed'}
 } finally {Pop-Location}
 $source=Join-Path $repository "mobile/build/app/outputs/apk/$Flavor/release/app-$Flavor-arm64-v8a-release.apk"
@@ -23,7 +38,9 @@ $expectedPackage='ai.biolivestock.biolivestock_capture'
 if($Flavor -eq 'demo'){$expectedPackage+='.demo'}
 $manifest=& (Join-Path $buildTools.FullName 'aapt.exe') dump badging $source
 if($LASTEXITCODE -ne 0){throw 'APK manifest unavailable'}
-if(($manifest | Select-String '^package:') -notmatch "name='$([regex]::Escape($expectedPackage))' versionCode='1'"){throw 'Unexpected package/version'}
+$packageLine=($manifest | Select-String '^package:').Line
+$expected="name='$([regex]::Escape($expectedPackage))' versionCode='$expectedVersionCode' versionName='$([regex]::Escape($expectedVersion))'"
+if($packageLine -notmatch $expected){throw 'Unexpected package/version'}
 $permissions=& (Join-Path $buildTools.FullName 'aapt.exe') dump permissions $source
 if($LASTEXITCODE -ne 0){throw 'APK permissions unavailable'}
 $internet=($permissions -join "`n") -match 'android.permission.INTERNET'

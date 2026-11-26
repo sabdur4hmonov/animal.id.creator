@@ -163,17 +163,34 @@ Phone behavior remains unverified.
 | `chorvam-privacy-prod-20261126/app-prod-release.apk` | `80eba825e46b7692884be47532143b5f5801ca689b879e9681b28caf3e635baa` |
 | `chorvam-privacy-demo-20261126/app-demo-release.apk` | `76b28813df415dba4bac9db598b64f41aed21f59701ae881c01b49a08fdc5e70` |
 
-Item 7 uses the exact prospective snapshot in
+Commit `12f39e2` passed the security audit and fast-forward push. The live
+ahead/behind after push was `0  0`.
+
+**Item 7 implemented and release-verified.** Exact source snapshot
 `data/dev/release-stage7-source-20261127`. The version guard rejects a
 repeated code before Gradle. 228 Flutter and 262 pytest pass, analyzer and
-Ruff clean. Next build both 0.2.0+2 APKs and publish the release milestone.
+Ruff clean. Dart source and assets match the verified snapshot byte-for-byte.
+The first direct Gradle attempt could read the old ignored local.properties
+version. The helper now passes both pubspec values to Flutter, which updates
+its version metadata before Gradle. Repeated versionCode still fails before
+starting a build. Both actual APKs report 0.2.0 with code 2, min API 24 and
+target API 36. Package IDs and the original signing certificate match the
+earlier builds. APK bundles match source. Play Console, new signing keys
+and actual distribution remain decisions for Sardorbek.
+
+| Stage 7 APK (under ignored data/artifacts) | SHA-256 |
+|---|---|
+| `chorvam-version-prod-20261127/app-prod-release.apk` | `63e7ae607098f9aa3c99162523326e1de5aa31ef0973d2524c8aaf6e30238b61` |
+| `chorvam-version-demo-20261127/app-demo-release.apk` | `0439e66c5261ff42622114909d5cf5cf6e2c238aa6837f5aaad801e906310f4e` |
+
 Item 8 uses `data/dev/audit-stage8-source-20261126`
 and `data/dev/audit-stage8-mobile-20261127`. Exact backend snapshot passed
 264 tests, Ruff and a network-disabled CPU detector smoke. Mobile analyzer
-and the network-guard fixture passed. The fixture changes the network after
-the health response and checks that no JPEG request is made. No phone or adb.
+and 229 tests passed. The network fixture changes the network after the
+health response and checks that no JPEG request is made. Next integrate the
+tested mobile files, build both 0.2.1+3 APKs and publish. No phone or adb.
 
-## Completed backlog
+## Earlier completed backlog
 
 | Item | Published commit | Built / verification boundary |
 |---|---|---|
@@ -250,8 +267,10 @@ Synthetic widget tests are not physical Android camera/AR/biometric field result
   ratio min 3 distinct animals and scale correction min 10 are config values.
   Mode/width-source/config cohorts and raw/corrected estimates never mix.
   ar_policy_version 3 excludes unrelated config sections from AR correction keys.
-- Native prod package **ai.biolivestock.biolivestock_capture**, versionCode **1**,
-  original debug signer SHA256 **8e43cfb55a120f18a62cf955d19a5ed40816f34a96c1416b27644b08de500c90**.
+- Native prod package **ai.biolivestock.biolivestock_capture** and original
+  debug signer SHA256 **8e43cfb55a120f18a62cf955d19a5ed40816f34a96c1416b27644b08de500c90**
+  remain fixed. `pubspec.yaml` governs a monotonic versionCode for released builds.
+  The release script compares the requested previous code and actual APK manifest.
   Demo suffix .demo, no network/camera/AR actions. Sample dates/IDs/photos are not
   animal evidence; original vector/JPEG artwork, no third-party animal photos.
 - HTTPS uses pinned Caddy 2.11.9 Apache-2.0; new backlog libraries are permissive.
@@ -265,7 +284,8 @@ Synthetic widget tests are not physical Android camera/AR/biometric field result
 
 ## Artifacts and commands
 
-Latest verified final APKs (built 2026-11-12, rechecked 2026-11-13, ignored):
+The current eight-item backlog artifact receipts are above. Earlier verified
+APKs from the November 12 backlog (ignored):
 - `data/artifacts/chorvam-final-prod-20261112/app-prod-release.apk`
   SHA256 `ca96fef8d1b49f84eb3400fa997f3b8707f059d06e188e8847d2afd60d8a78e6`.
 - `data/artifacts/chorvam-final-demo-20261112/app-demo-release.apk`
@@ -281,24 +301,32 @@ Java Android Studio `jbr`. Full Flutter tests use --no-pub --concurrency=4.
 **Run Ruff from backend**: `../.venv/Scripts/python.exe -m ruff check . ../tools ../research --no-cache`.
 Root --config changes import classification; do not mass-reorder unrelated files.
 Backend pytest from backend: `../.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider`.
-Build/archive both flavors using `tools/build_mobile_release.ps1`, unique
--Milestone folders; package/version/signer/network permissions checked, no adb.
+Build and archive both flavors using `tools/build_mobile_release.ps1` with a
+unique `-Milestone` folder and `-PreviousVersionCode` for the last distributed
+APK. The helper checks the real package, version, signer and network permissions.
 
 ## Remaining gates and next real action
 
-Item 9 audited push and clean Git proof are complete. All agreed code, synthetic
-tests and release artifacts are complete. Stop coding; no new feature is pending.
+After the current eight-item backlog is published, stop new feature work.
 Real animal sessions/ground-truth identities, TP/FP/FN/latency counts, labeled
 muzzle model data and independent scale measurements are externally missing.
 Founder reported two cattle properly tried on **2026-11-06**, movement/blur,
 no counted attempts or accuracy. Six-November is a date, not six successes.
 Latest-APK physical runtime/AR suitability remains unverified. Collect by
 DATA_COLLECTION_GUIDE/OFFLINE_FIELD_GUIDE; do not invent accuracy or photo weight.
-Public server/domain/offsite destination and partner access/legal permissions
-require Sardorbek; no purchase/account. Real weights and their training-data provenance are still required before rollout. No routine code decision
-needs his input now; these are the genuine outstanding external decisions.
+Public server, domain, offsite backup destination and partner access require
+Sardorbek's decision. Before real collection, establish the pilot controller's
+contact, retention schedule and response process. Play Console and signing
+enrollment are external decisions. Real weights with training-data provenance
+are required before model rollout.
 
-## Git evidence — after final feature push, 2026-11-13
+Marketplace and payments require commercial and legal decisions. VIS-CHINOR,
+bank and insurer integration require partner credentials and permission. Tenant
+separation depends on the pilot partner's agreed boundary. Sheep remains disabled
+and goats remain outside the registry until dedicated data and validation exist.
+iOS release verification needs macOS and a signing environment.
+
+## Historical Git evidence — 2026-11-13
 
 Captured live before this documentation-only memory checkpoint. No assumption
 from an older report; commit/push this checkpoint normally, then recheck clean
