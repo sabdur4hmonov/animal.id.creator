@@ -34,6 +34,13 @@ login/parol yoki avvalgi API kaliti bilan kiring. Admin/operator/veterinar/bank
 rollari farq qiladi; faqat ruxsatli rol moliyaviy holatni o‘zgartiradi. Brauzer uchun
 HTTPS kerak; localhost sinovi alohida test muhitida bajariladi.
 
+Androidda **Vositalar → Fon sinxronlash** bo‘limida server va asl operator
+kaliti sozlangach **Qaydlarni fonda yuborish**ni yoqish mumkin. **Faqat Wi-Fi**
+tanlovi sukut bo‘yicha yoqilgan. Jadvalni Android boshqaradi. Natija va
+xatolar sonini shu sahifada tekshiring. Aloqa uzilsa, saqlangan so‘rovlar
+qayta ishlatiladi. L-ID olgan yangi molni operator qo‘lda MAA bilan
+ro‘yxatdan o‘tkazadi. Serverdagi ziddiyat chiqsa qaydni ko‘rib chiqing.
+
 ### So‘yish qaydi uchun QR
 
 Serverda so‘yilgani qayd etilgan MAA profilida **So‘yish qaydi QR**ni oching.

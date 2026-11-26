@@ -511,5 +511,16 @@
   "Sync the previous birth revision first": "Avval oldingi tug‘ilish qaydini yuboring",
   "Birth sync scope differs": "Server yoki operator mos kelmadi",
   "Birth receipt differs from saved intent": "Server javobi saqlangan yuborish bilan mos kelmadi",
-  "Register this animal first with its original operator.": "Avval molni asl operator bilan ro‘yxatga oling."
+  "Register this animal first with its original operator.": "Avval molni asl operator bilan ro‘yxatga oling.",
+  "Background sync": "Fon sinxronlash",
+  "Sync sends existing server-linked records when the network allows it. Register new animals yourself.": "Aloqa bo‘lganda serverga bog‘langan qaydlar yuboriladi. Yangi molni o‘zingiz ro‘yxatlang.",
+  "Background sync settings could not be read or saved": "Fon sinxronlash sozlamasi ochilmadi yoki saqlanmadi",
+  "Set a server and operator key to enable background sync": "Fon sinxronlash uchun server va operator kalitini sozlang",
+  "Send records in the background": "Qaydlarni fonda yuborish",
+  "Wi-Fi only": "Faqat Wi-Fi",
+  "Last background sync: {0}": "Oxirgi fon sinxronlash: {0}",
+  "Background sync has not run yet": "Fon sinxronlash hali ishlamagan",
+  "Background sync errors: {0}": "Fon sinxronlash xatolari: {0}",
+  "Refresh sync status": "Sinxronlash holatini yangilash",
+  "A foreground or background upload is already running": "Yuborish ishlayapti, biroz kutib qayta urining"
 }

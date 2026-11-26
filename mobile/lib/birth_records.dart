@@ -1,3 +1,4 @@
+import 'sync_gate.dart';
 import 'ar_records.dart';
 import 'field_store.dart';
 import 'local_registration.dart';
@@ -100,7 +101,10 @@ class BirthRecords {
     }
   }
 
-  Future<int> sync(String label, LocalRegistration registration) async {
+  Future<int> sync(String label, LocalRegistration registration) =>
+      withSyncGate(() => _sync(label, registration));
+
+  Future<int> _sync(String label, LocalRegistration registration) async {
     final lock = '${store.root.absolute.path}:$label';
     if (!_sending.add(lock)) {
       throw StateError('Birth record sync is already running');

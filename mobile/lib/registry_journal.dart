@@ -1,3 +1,4 @@
+import 'sync_gate.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -310,6 +311,12 @@ class RegistryJournal {
     String path,
     Map<String, dynamic> body,
     ApiClient api,
+  ) => withSyncGate(() => _submit(path, body, api));
+
+  Future<Map<String, dynamic>> _submit(
+    String path,
+    Map<String, dynamic> body,
+    ApiClient api,
   ) async {
     final lock = await _acquire();
     try {
@@ -358,7 +365,14 @@ class RegistryJournal {
     Map<String, dynamic> body,
     ApiClient api, {
     String path = registryRoot,
-  }) async {
+  }) => withSyncGate(() => _submitKeyed(key, body, api, path));
+
+  Future<Map<String, dynamic>> _submitKeyed(
+    String key,
+    Map<String, dynamic> body,
+    ApiClient api,
+    String path,
+  ) async {
     if (!RegExp(r'^[a-f0-9]{32}$').hasMatch(key)) {
       throw const FormatException('Invalid stable registry key');
     }
@@ -461,7 +475,10 @@ class RegistryJournal {
     }
   }
 
-  Future<List<Map<String, dynamic>>> retry(ApiClient api) async {
+  Future<List<Map<String, dynamic>>> retry(ApiClient api) =>
+      withSyncGate(() => _retry(api));
+
+  Future<List<Map<String, dynamic>>> _retry(ApiClient api) async {
     final lock = await _acquire();
     try {
       final requests = await pending();

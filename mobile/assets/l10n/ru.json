@@ -511,5 +511,16 @@
   "Sync the previous birth revision first": "Сначала отправьте предыдущую запись",
   "Birth sync scope differs": "Сервер или оператор отличается",
   "Birth receipt differs from saved intent": "Ответ сервера не совпал с сохранённым запросом",
-  "Register this animal first with its original operator.": "Сначала зарегистрируйте животное с исходным оператором."
+  "Register this animal first with its original operator.": "Сначала зарегистрируйте животное с исходным оператором.",
+  "Background sync": "Фоновая синхронизация",
+  "Sync sends existing server-linked records when the network allows it. Register new animals yourself.": "При наличии сети отправляются записи, привязанные к серверу. Новых животных регистрируйте сами.",
+  "Background sync settings could not be read or saved": "Не удалось прочитать или сохранить настройки синхронизации",
+  "Set a server and operator key to enable background sync": "Для фоновой синхронизации настройте сервер и ключ оператора",
+  "Send records in the background": "Отправлять записи в фоне",
+  "Wi-Fi only": "Только Wi-Fi",
+  "Last background sync: {0}": "Последняя фоновая синхронизация: {0}",
+  "Background sync has not run yet": "Фоновая синхронизация ещё не запускалась",
+  "Background sync errors: {0}": "Ошибки фоновой синхронизации: {0}",
+  "Refresh sync status": "Обновить состояние синхронизации",
+  "A foreground or background upload is already running": "Отправка уже идёт. Повторите попытку позже."
 }

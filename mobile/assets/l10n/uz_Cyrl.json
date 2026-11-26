@@ -511,5 +511,16 @@
   "Sync the previous birth revision first": "Аввал олдинги туғилиш қайдини юборинг",
   "Birth sync scope differs": "Сервер ёки оператор мос келмади",
   "Birth receipt differs from saved intent": "Сервер жавоби сақланган юбориш билан мос келмади",
-  "Register this animal first with its original operator.": "Аввал молни асл оператор билан рўйхатга олинг."
+  "Register this animal first with its original operator.": "Аввал молни асл оператор билан рўйхатга олинг.",
+  "Background sync": "Фон синхронлаш",
+  "Sync sends existing server-linked records when the network allows it. Register new animals yourself.": "Алоқа бўлганда серверга боғланган қайдлар юборилади. Янги молни ўзингиз рўйхатланг.",
+  "Background sync settings could not be read or saved": "Фон синхронлаш созламаси очилмади ёки сақланмади",
+  "Set a server and operator key to enable background sync": "Фон синхронлаш учун сервер ва оператор калитини созланг",
+  "Send records in the background": "Қайдларни фонда юбориш",
+  "Wi-Fi only": "Фақат Wi-Fi",
+  "Last background sync: {0}": "Охирги фон синхронлаш: {0}",
+  "Background sync has not run yet": "Фон синхронлаш ҳали ишламаган",
+  "Background sync errors: {0}": "Фон синхронлаш хатолари: {0}",
+  "Refresh sync status": "Синхронлаш ҳолатини янгилаш",
+  "A foreground or background upload is already running": "Юбориш ишлаяпти, бироз кутиб қайта урининг"
 }

@@ -1,3 +1,4 @@
+import 'sync_gate.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:crypto/crypto.dart';
@@ -106,7 +107,10 @@ class LocalRegistration {
     }
   }
 
-  Future<T> _exclusive<T>(Future<T> Function() run) async {
+  Future<T> _exclusive<T>(Future<T> Function() run) =>
+      withSyncGate(() => _exclusiveUpload(run));
+
+  Future<T> _exclusiveUpload<T>(Future<T> Function() run) async {
     var root = await queue.root.resolveSymbolicLinks();
     if (Platform.isWindows) root = root.toLowerCase();
     if (!_active.add(root)) {

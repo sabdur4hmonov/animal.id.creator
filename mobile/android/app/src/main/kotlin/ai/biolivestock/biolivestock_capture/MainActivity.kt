@@ -17,6 +17,9 @@ class MainActivity : FlutterActivity() {
     private var arResult: MethodChannel.Result? = null
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        if (!BackgroundUploads.isDemo(this)) {
+            BackgroundUploads.attach(applicationContext, flutterEngine, this)
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "ai.biolivestock/app_mode")
             .setMethodCallHandler { call, result ->
                 if (call.method == "isDemo") result.success(packageName.split('.').contains("demo"))
@@ -78,6 +81,13 @@ class MainActivity : FlutterActivity() {
                         "is_rooted" to rooted, "is_emulator" to emulator))
                 }
             }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        BackgroundUploads.release(this)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BackgroundUploads.CHANNEL)
+            .setMethodCallHandler(null)
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     override fun onDestroy(){matchingWorker.shutdown();super.onDestroy()}

@@ -85,5 +85,12 @@ closure. Review OS and bundled binary component licenses separately.
 https://github.com/pytorch/vision/blob/v0.29.1/LICENSE
 https://docs.pytorch.org/vision/0.29/models/generated/torchvision.models.detection.fasterrcnn_mobilenet_v3_large_320_fpn.html
 Retained upstream notice: docs/licenses/torchvision-0.29.1.txt.
+
+Android background synchronization uses AndroidX WorkManager 2.12.0
+(Apache-2.0). WorkManager schedules network- and battery-constrained jobs and
+keeps its schedule across app restarts. Chorvam's worker and upload logic are
+original. Upstream license is retained in docs/licenses/androidx-work-2.12.0.txt.
+https://developer.android.com/jetpack/androidx/releases/work
+https://android.googlesource.com/platform/frameworks/support/+/androidx-main/LICENSE.txt
 OpenCV uses the same version of its headless distribution for server QC.
 https://pypi.org/project/opencv-python-headless/5.0.0.93/

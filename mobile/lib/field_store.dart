@@ -74,8 +74,18 @@ class FieldStore {
       throw ArgumentError('Unsafe field record name');
     }
     final file = File('${root.path}/$name');
-    await file.create(exclusive: true);
-    await file.writeAsString(jsonEncode(value), flush: true);
+    if (await FileSystemEntity.type(file.path, followLinks: false) !=
+        FileSystemEntityType.notFound) {
+      throw const FileSystemException('Field record already exists');
+    }
+    final writing = File('${file.path}.next');
+    await writing.create(exclusive: true);
+    if (await FileSystemEntity.type(file.path, followLinks: false) !=
+        FileSystemEntityType.notFound) {
+      throw const FileSystemException('Field record already exists');
+    }
+    await writing.writeAsString(jsonEncode(value), flush: true);
+    await writing.rename(file.path);
   }
 
   Future<List<Map<String, dynamic>>> records(

@@ -8,6 +8,34 @@ import 'uzbek_cyrillic_material.dart';
 import 'field_home.dart';
 import 'app_mode.dart';
 import 'demo_home.dart';
+import 'background_sync.dart';
+import 'sync_gate.dart';
+
+@pragma('vm:entry-point')
+Future<void> chorvamBackgroundUpload() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  CaptureEnvironment? environment;
+  var result = const BackgroundSyncResult(1, true);
+  try {
+    final native = CaptureEnvironment.native();
+    environment = native;
+    result = await withWorkerLease(
+      () => runBackgroundSync(
+        native,
+        allowed: () async =>
+            await syncChannel.invokeMethod<bool>('allowed') == true,
+      ),
+    );
+  } catch (_) {
+    // An engine initialization or local storage error keeps evidence queued.
+  } finally {
+    environment?.api.close();
+    await syncChannel.invokeMethod<void>('done', {
+      'errors': result.errors,
+      'retry': result.retry,
+    });
+  }
+}
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

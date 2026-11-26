@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'background_sync_screen.dart';
 import 'advisory_scan.dart';
 import 'bundled_configs.dart';
 import 'capture_environment.dart';
@@ -324,6 +327,22 @@ class _FieldHomeState extends State<FieldHome> {
                 onPressed: _guide,
                 child: const FieldText(UiText('Field guide')),
               ),
+              if (Platform.isAndroid)
+                OutlinedButton(
+                  onPressed: () => Navigator.of(page).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => BackgroundSyncScreen(
+                        registration: LocalRegistration(
+                          wf.catalog,
+                          wf.queue,
+                          env,
+                          wf.config,
+                        ),
+                      ),
+                    ),
+                  ),
+                  child: const FieldText(UiText('Background sync')),
+                ),
               const FieldText(UiText('Advisory scan review')),
               OutlinedButton(
                 onPressed: () => Navigator.of(page).push<void>(

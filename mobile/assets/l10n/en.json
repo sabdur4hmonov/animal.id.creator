@@ -511,5 +511,16 @@
   "Sync the previous birth revision first": "Sync the previous birth revision first",
   "Birth sync scope differs": "Birth sync scope differs",
   "Birth receipt differs from saved intent": "Birth receipt differs from saved intent",
-  "Register this animal first with its original operator.": "Register this animal first with its original operator."
+  "Register this animal first with its original operator.": "Register this animal first with its original operator.",
+  "Background sync": "Background sync",
+  "Sync sends existing server-linked records when the network allows it. Register new animals yourself.": "Sync sends existing server-linked records when the network allows it. Register new animals yourself.",
+  "Background sync settings could not be read or saved": "Background sync settings could not be read or saved",
+  "Set a server and operator key to enable background sync": "Set a server and operator key to enable background sync",
+  "Send records in the background": "Send records in the background",
+  "Wi-Fi only": "Wi-Fi only",
+  "Last background sync: {0}": "Last background sync: {0}",
+  "Background sync has not run yet": "Background sync has not run yet",
+  "Background sync errors: {0}": "Background sync errors: {0}",
+  "Refresh sync status": "Refresh sync status",
+  "A foreground or background upload is already running": "A foreground or background upload is already running"
 }

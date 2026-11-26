@@ -1,3 +1,4 @@
+import 'sync_gate.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -132,8 +133,9 @@ class OfflineQueue {
 
   Future<({List<QueuedCapture> entries, Set<String> files})> _entries(
     String backend,
-    String operatorId,
-  ) async {
+    String operatorId, {
+    bool reportScopeMismatch = true,
+  }) async {
     issues.clear();
     if (!await root.exists()) {
       return (entries: <QueuedCapture>[], files: <String>{});
@@ -163,9 +165,11 @@ class OfflineQueue {
         final key = journal.key;
         if (journal.backend != backend ||
             journal.metadata['operator_id'] != operatorId) {
-          issues.add(
-            '$key belongs to another backend/operator; retained without upload.',
-          );
+          if (reportScopeMismatch) {
+            issues.add(
+              '$key belongs to another backend/operator; retained without upload.',
+            );
+          }
           return;
         }
         entries.add(QueuedCapture(journal, '${root.path}/$key.jpg'));
@@ -199,8 +203,16 @@ class OfflineQueue {
     return entry.journal.receipt(jsonDecode(await file.readAsString()));
   }
 
-  Future<List<QueuedCapture>> pending(String backend, String operatorId) async {
-    final snapshot = await _entries(backend, operatorId);
+  Future<List<QueuedCapture>> pending(
+    String backend,
+    String operatorId, {
+    bool reportScopeMismatch = true,
+  }) async {
+    final snapshot = await _entries(
+      backend,
+      operatorId,
+      reportScopeMismatch: reportScopeMismatch,
+    );
     final values = await _batched<QueuedCapture?>(snapshot.entries, (
       entry,
     ) async {
@@ -219,6 +231,11 @@ class OfflineQueue {
   }
 
   Future<Map<String, dynamic>> uploadOne(
+    QueuedCapture entry,
+    QueueUploader upload,
+  ) => withSyncGate(() => _uploadOne(entry, upload));
+
+  Future<Map<String, dynamic>> _uploadOne(
     QueuedCapture entry,
     QueueUploader upload,
   ) async {
@@ -264,7 +281,10 @@ class OfflineQueue {
     return saved.whereType<Map<String, dynamic>>().toList();
   }
 
-  Future<int> sync(
+  Future<int> sync(String backend, String operatorId, QueueUploader upload) =>
+      withSyncGate(() => _sync(backend, operatorId, upload));
+
+  Future<int> _sync(
     String backend,
     String operatorId,
     QueueUploader upload,

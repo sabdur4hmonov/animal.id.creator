@@ -87,6 +87,7 @@ kotlin {
 dependencies {
     implementation("com.google.ar:core:1.54.0")
     implementation("org.opencv:opencv:4.13.0")
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
 }
 
 flutter {

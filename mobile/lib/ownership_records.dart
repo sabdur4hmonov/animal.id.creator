@@ -1,3 +1,4 @@
+import 'sync_gate.dart';
 import 'dart:io';
 import 'ar_records.dart';
 import 'field_store.dart';
@@ -112,7 +113,8 @@ class OwnershipRecords {
     });
   }
 
-  Future<int> sync(String label) => _exclusive(label, () => _sync(label));
+  Future<int> sync(String label) =>
+      withSyncGate(() => _exclusive(label, () => _sync(label)));
   Future<int> _sync(String label) async {
     final registry = registration;
     if (registry == null || !registry.configured) {

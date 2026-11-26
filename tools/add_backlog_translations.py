@@ -5,6 +5,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = [
+    ('Background sync', 'Fon sinxronlash', 'Фон синхронлаш', 'Фоновая синхронизация'),
+    ('Sync sends existing server-linked records when the network allows it. Register new animals yourself.', 'Aloqa bo‘lganda serverga bog‘langan qaydlar yuboriladi. Yangi molni o‘zingiz ro‘yxatlang.', 'Алоқа бўлганда серверга боғланган қайдлар юборилади. Янги молни ўзингиз рўйхатланг.', 'При наличии сети отправляются записи, привязанные к серверу. Новых животных регистрируйте сами.'),
+    ('Background sync settings could not be read or saved', 'Fon sinxronlash sozlamasi ochilmadi yoki saqlanmadi', 'Фон синхронлаш созламаси очилмади ёки сақланмади', 'Не удалось прочитать или сохранить настройки синхронизации'),
+    ('Set a server and operator key to enable background sync', 'Fon sinxronlash uchun server va operator kalitini sozlang', 'Фон синхронлаш учун сервер ва оператор калитини созланг', 'Для фоновой синхронизации настройте сервер и ключ оператора'),
+    ('Send records in the background', 'Qaydlarni fonda yuborish', 'Қайдларни фонда юбориш', 'Отправлять записи в фоне'),
+    ('Wi-Fi only', 'Faqat Wi-Fi', 'Фақат Wi-Fi', 'Только Wi-Fi'),
+    ('Last background sync: {0}', 'Oxirgi fon sinxronlash: {0}', 'Охирги фон синхронлаш: {0}', 'Последняя фоновая синхронизация: {0}'),
+    ('Background sync has not run yet', 'Fon sinxronlash hali ishlamagan', 'Фон синхронлаш ҳали ишламаган', 'Фоновая синхронизация ещё не запускалась'),
+    ('Background sync errors: {0}', 'Fon sinxronlash xatolari: {0}', 'Фон синхронлаш хатолари: {0}', 'Ошибки фоновой синхронизации: {0}'),
+    ('Refresh sync status', 'Sinxronlash holatini yangilash', 'Синхронлаш ҳолатини янгилаш', 'Обновить состояние синхронизации'),
+    ('A foreground or background upload is already running', 'Yuborish ishlayapti, biroz kutib qayta urining', 'Юбориш ишлаяпти, бироз кутиб қайта урининг', 'Отправка уже идёт. Повторите попытку позже.'),
     ('Birth record', 'Tug‘ilish qaydi', 'Туғилиш қайди', 'Запись о рождении'),
     ('Birth date YYYY-MM-DD', 'Tug‘ilgan sana YYYY-MM-DD', 'Туғилган сана YYYY-MM-DD', 'Дата рождения YYYY-MM-DD'),
     ('Enter a date as YYYY-MM-DD', 'Sanani YYYY-MM-DD ko‘rinishida kiriting', 'Санани YYYY-MM-DD кўринишида киритинг', 'Введите дату в формате YYYY-MM-DD'),

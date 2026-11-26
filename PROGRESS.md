@@ -89,9 +89,39 @@ bundle were checked. Logs `data/dev/birth-stage3-*`. Device use unverified.
 |---|---|
 | `chorvam-birth-prod-20261126/app-prod-release.apk` | `05e33b6b71646f9d8a26ca3fdc56207e7592f53d6494ed1181a67643bd4f4448` |
 | `chorvam-birth-demo-20261126/app-demo-release.apk` | `af44b696dda0501e7a211a0af39d529bde16f881b29451e150c3a64a4a9c37f8` |
-Items 4–7 have partial drafts (background worker and UI, field-report calculation
-and export, four-language privacy policy and screens, Play readiness doc). Their
-integration, tests, release/push are pending. Item 8 pending. No phone or adb.
+
+Commit `5d0eefe` passed the publication audit and fast-forward push. Live
+origin comparison after push `0  0`. GitHub's anonymous repository API
+confirmed public visibility and `main` as the default branch.
+
+**Item 4 implemented and release-verified.** AndroidX WorkManager 2.12.0
+(Apache-2.0, minimum Android API 24) with explicit opt-in, Wi-Fi-only default,
+unique schedule, battery restriction, exponential retry and local status.
+The worker and foreground share an Android upload lease. Journal writes use
+an exclusive staging file and publish after flush, so a concurrent reader
+cannot read a partial immutable record. Existing mapped photos, health,
+ownership and birth reuse existing immutable requests. Earlier queue uploads
+require a saved permanent-ID issuance receipt for that backend and operator.
+L-ID to MAA remains an operator action. Background excludes expected
+out-of-scope queue entries from its error counter. Offline, lost reply,
+reopen, replay and 409 preservation tests pass. Final 219 Flutter and 261
+pytest, analyzer and Ruff clean. Both APKs match their source configuration
+and language bundles. Compiled production manifest has the WorkManager
+initializer and network permissions. The demo removes all three. Logs
+`data/dev/background-*`. Android scheduling on a phone remains unverified.
+
+| Stage 4 APK (under ignored data/artifacts) | SHA-256 |
+|---|---|
+| `chorvam-background-prod-20261126/app-prod-release.apk` | `abb3eac53b3dad84b2c80f7d56cad3e157db26b95020508401c9d5e70bffe0db` |
+| `chorvam-background-demo-20261126/app-demo-release.apk` | `30d1f4b78dc269c6a8ea4166124f1b1676825bdcebe0bbf0a490e0bb4e7b7959` |
+
+Items 5–7 have isolated work in progress. Field report integration script
+`data/dev/stage5-integrate-mobile-20261126.py` and candidate mobile source
+`data/dev/report-stage5-source-20261126` keep later builds separate from the
+current sync APKs. Privacy policy's standalone Docker image and four public
+routes were checked only on the dedicated loopback stack using synthetic setup.
+App consent, ownership integration, release version change and final audit
+are pending. No phone or adb.
 
 ## Completed backlog
 

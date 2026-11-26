@@ -1,3 +1,4 @@
+import 'sync_gate.dart';
 import 'ar_records.dart';
 import 'field_store.dart';
 import 'local_registration.dart';
@@ -73,7 +74,10 @@ class HealthRecords {
     });
   }
 
-  Future<int> sync(String label, LocalRegistration registration) async {
+  Future<int> sync(String label, LocalRegistration registration) =>
+      withSyncGate(() => _sync(label, registration));
+
+  Future<int> _sync(String label, LocalRegistration registration) async {
     if (!registration.configured) {
       throw StateError(
         'Configure backend, operator ID and operator token before registration. Offline capture still works.',
