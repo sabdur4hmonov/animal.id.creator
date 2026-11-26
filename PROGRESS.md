@@ -48,8 +48,10 @@ package IDs, version, existing signer and demo INTERNET removal checked.
 | `chorvam-detector-prod-lf-20261126/app-prod-release.apk` | `6f22aa2a52a6fb9cf62d83d9c0dd9959944bbb9a1ec780669a34e495a648d4a1` |
 | `chorvam-detector-demo-lf-20261126/app-demo-release.apk` | `e8b845194b955287877d782a515a7241861db306cb7b1b0c14f17c2ae6eb2496` |
 
-Physical device behavior remains unverified. This milestone is ready for the
-publication audit. Earlier build artifacts before the LF fix are superseded.
+Physical device behavior remains unverified. Earlier build artifacts before
+the LF fix are superseded. Commit `5f99de4` passed publication audit and
+fast-forward push. `git rev-list --left-right --count HEAD...origin/main`
+returned `0  0` after push. Evidence `data/dev/chorvam-detector-20261126-git-audit.json`.
 
 **Item 2 built and synthetic-only validated.** Admin-only original JPEG frame
 annotation with pointer and manual coordinates, append-only migration 0010,
@@ -62,19 +64,22 @@ accuracy. Proof `data/dev/muzzle-synthetic-training.log`; outputs ignored under
 `data/muzzle/synthetic-run-20261126`. Dedicated PostgreSQL :18001 (migration 0010)
 admin denial/replay/three-identity COCO export and append-only UPDATE rejection
 pass. Actual browser drag and phone runtime unverified. Stage 2 exact source
-snapshot 260 pytest and Ruff clean after import ordering. Flutter/APKs and
-commit/push still pending. Isolated source `data/dev/muzzle-stage2-source-20261126`
-contains stage 2 versions of panel.py/profile.html/alembic/env.py; do not stage
-current versions of these three files in item 2 (they include item 3 drafts).
+snapshot 260 pytest, clean Ruff and analyzer, all 210 Flutter tests pass.
+Stage 2 production and demo builds in `data/artifacts/chorvam-muzzle-{prod,demo}-20261126`
+are byte-identical to the two verified stage 1 APKs. Four locale catalogs and
+all four bundled YAMLs match. Server-only annotation milestone is ready for
+the publication audit.
 
-**Item 3 drafted** additive birth API/model/migration and panel lineage/chart.
-Targeted server birth/panel/migration checks 7 pass. Mobile birth and chart
-source in ignored draft folder above, intentionally disconnected for exact item
-1–2 tests. Next integrate screens, CSV/ZIP and localization, test end-to-end.
+**Item 3 backend implemented**, with additive birth API/model/migration and
+panel lineage/chart. Exact source: 261 pytest and Ruff clean. Dedicated
+PostgreSQL migration 0011, stable replay, latest offspring link, cycle 422,
+two retained revisions and an UPDATE rejected by the SQL trigger verified on
+synthetic records. `data/dev/birth-stage3-postgres.log`. Mobile birth and chart
+drafts are in `data/dev/mobile-drafts-20261126`; next integrate the screens,
+CSV/ZIP and localization.
 Items 4–7 have partial drafts (background worker and UI, field-report calculation
 and export, four-language privacy policy and screens, Play readiness doc). Their
-integration, tests, release/push are pending. Item 8 pending. Current original
-main bb5d380, origin 0/0 at last check. No phone or adb.
+integration, tests, release/push are pending. Item 8 pending. No phone or adb.
 
 ## Completed backlog
 

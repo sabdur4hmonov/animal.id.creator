@@ -4,22 +4,27 @@ import secrets
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from sqlalchemy import exists, or_, select
 
 from app.api.business import SessionDep, enabled
-from app.core.auth import PrincipalDep
+from app.core.auth import AdminDep, PrincipalDep
 from app.core.species import Species
 from app.models.business import Animal, AuditEvent
 from app.models.capture import Capture
 from app.models.health import HealthEvent
+from app.models.muzzle_annotation import MuzzleAnnotation
 from app.models.portal import FieldSummary
 from app.services.browser_sessions import COOKIE, new_session, set_cookie
+from app.services.idempotency import lock_request
 from app.services.integrity import verify_stored_image
 from app.services.login_attempts import login_attempt
+from app.services.muzzle_annotations import annotated_original, validate_box
 from app.services.passwords import access_audit
 from app.services.registry import registry_query, render_registry, require_record
 
@@ -71,6 +76,9 @@ TEXT = {
         "scale": "Tarozidagi vazn (operator qaydi)",
         "slaughter": "So‘yish qaydi",
         "no_image": "Original tekshiruvi o‘tmadi",
+        "annotate": "Tumshuqni belgilash",
+        "draw_box": "Tumshuq atrofida ramka chizing. Suratni bosib sudrang yoki nuqtalarni kiriting.",
+        "save_box": "Yangi belgilashni saqlash",
     },
     "ru": {
         "title": "Chorvam — панель партнёров",
@@ -113,6 +121,9 @@ TEXT = {
         "scale": "Вес на весах (запись оператора)",
         "slaughter": "Запись об убое",
         "no_image": "Проверка оригинала не пройдена",
+        "annotate": "Разметить морду",
+        "draw_box": "Обведите морду. Проведите по снимку или введите координаты рамки.",
+        "save_box": "Сохранить новую разметку",
     },
 }
 
@@ -300,3 +311,96 @@ def photo(capture_id: str, request: Request, session: SessionDep, principal: Pri
         media_type="image/jpeg",
         headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
     )
+
+
+class AnnotationInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    request_id: UUID
+    expected_revision: int = Field(ge=0, le=2_000_000_000)
+    box: list[StrictInt] = Field(min_length=4, max_length=4)
+
+
+def annotation_revision(session, capture_id):
+    return session.scalar(
+        select(MuzzleAnnotation)
+        .where(MuzzleAnnotation.capture_id == capture_id)
+        .order_by(MuzzleAnnotation.revision.desc())
+        .limit(1)
+    )
+
+
+def annotation_capture(session, capture_id, request):
+    row = session.get(Capture, capture_id)
+    if row is None:
+        raise HTTPException(404, "Photo not found")
+    enabled(request, row.species)
+    try:
+        _, width, height = annotated_original(request.app.state.settings.storage_root, row)
+    except (OSError, ValueError) as exc:
+        raise HTTPException(409, "Stored original is unavailable") from exc
+    return row, width, height
+
+
+@router.get("/panel/photos/{capture_id}/annotate")
+def annotate_photo(
+    capture_id: str,
+    request: Request,
+    session: SessionDep,
+    principal: AdminDep,
+    lang: Lang = "uz_Latn",
+):
+    row, width, height = annotation_capture(session, capture_id, request)
+    return page(
+        "annotate",
+        request,
+        lang,
+        principal=principal,
+        photo=row,
+        width=width,
+        height=height,
+        annotation=annotation_revision(session, capture_id),
+        request_id=str(uuid4()),
+    )
+
+
+@router.post("/panel/photos/{capture_id}/annotate", status_code=201)
+def save_annotation(
+    capture_id: str,
+    body: AnnotationInput,
+    request: Request,
+    session: SessionDep,
+    principal: AdminDep,
+):
+    lock_request(session, "muzzle-annotation", str(body.request_id))
+    lock_request(session, "muzzle-capture", capture_id)
+    row, width, height = annotation_capture(session, capture_id, request)
+    try:
+        validate_box(body.box, width, height)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    saved = session.get(MuzzleAnnotation, str(body.request_id))
+    if saved:
+        if (saved.actor_id, saved.capture_id, saved.revision, saved.box) != (
+            principal.operator_id,
+            capture_id,
+            body.expected_revision + 1,
+            body.box,
+        ):
+            raise HTTPException(409, "Annotation request ID already used")
+    else:
+        previous = annotation_revision(session, capture_id)
+        revision = previous.revision if previous else 0
+        if revision != body.expected_revision:
+            raise HTTPException(409, "Reload to review the newer annotation")
+        saved = MuzzleAnnotation(
+            id=str(body.request_id),
+            capture_id=capture_id,
+            revision=revision + 1,
+            box=body.box,
+            original_sha256=row.stored_sha256,
+            actor_id=principal.operator_id,
+            created_at=datetime.now(UTC),
+        )
+        session.add(saved)
+        session.commit()
+    return {"id": saved.id, "revision": saved.revision, "box": saved.box}

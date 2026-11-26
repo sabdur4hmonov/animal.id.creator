@@ -1,8 +1,8 @@
 # Chorvam — taqdimot uchun haqiqiy holat
 
-Kod ko‘rib chiqilgan sana: **2026-11-13**. Yakuniy test/APKlar 2026-11-12da
-tugagan: 210 Flutter va 253 backend testi, analyzer/Ruff yashil; APK hash va
-bundle tarkibi 2026-11-13da qayta tekshirildi. Deck: Sardorbek bergan
+Kod ko‘rib chiqilgan sana **2026-11-26**. Tumshuq belgilash bosqichida 210 Flutter
+va 260 backend testi o‘tdi. Analyzer va Ruff xato topmadi. Ikkala APK xeshi va
+ichidagi konfiguratsiyalar tekshirildi. Deck Sardorbek bergan
 “Chorvam — har bir molga raqamli pasport” (15 sahifa). Shaxsiy kontaktlar
 bu hujjatga ko‘chirilmagan. PDF o‘zgartirilmagan.
 
@@ -18,6 +18,7 @@ repo ichidagi fayllar; test rasmlari va server yozuvlari sintetik.
 | Qayta skanda o‘sha molni topish | **Sinovda:** oflayn ORB geometrik signal, top nomzodlarni odam tasdiqlaydi; avtomatik ID tanlash/birlashtirish yo‘q. Haqiqiy TP/FP/FN va tezlik hali o‘lchanmagan. | `mobile/lib/advisory_scan.dart`; Android `AdvisoryOrb.kt`; `mobile/test/advisory_scan_test.dart`; `business_configs/cattle.yaml` |
 | Chuqur AI/biometrik matching | **Rejada (mahsulotda):** `research/`da alohida offline embedding/evaluation vositalari bor. Tayyor model, ishlab chiqarish endpointi yoki tekshirilgan aniqlik yo‘q. | `research/biolivestock_research/embedding.py`, `matching.py`; `research/tests/test_embedding.py`, `test_matching.py` |
 | Tumshuqni avtomatik kesish | **Sinovda:** species-aware torchvision Faster R-CNN wrapper bor; trained muzzle checkpoint yo‘q, sifatdan o‘tgan original `pending_model` saqlanadi. Oddiy cow detector nose modeli o‘rniga ishlatilmaydi. | `backend/app/services/detection.py`, `species_configs/cattle.yaml`; `backend/tests/test_detection.py`; `tools/verify_pilot_deployment.py` |
+| Tumshuqni belgilash va modelga tayyorlash | **Hozir:** admin asl suratga ramka belgilaydi, eski belgi va surat saqlanadi. COCO eksporti hayvonlarni alohida guruhlarga ajratadi. O‘qitish va baholash yo‘li sintetik namunalarda ishladi. Haqiqiy model va aniqlik uchun belgilangan dala suratlari kerak. | `backend/tests/test_muzzle_annotations.py`; `tools/export_muzzle_coco.py`, `tools/train_muzzle.py`; `docs/MUZZLE_TRAINING.md` |
 | Internetsiz ishlash va kechqurun serverga yuborish | **Hozir:** lokal saqlash, ZIP/CSV, muzlatilgan idempotent so‘rovlar, qo‘lda L→MAA va upload. Avtomatik fon sinxronlash yo‘q. Rasmlar, sog‘liq, egalik va profil xulosalari alohida yuboriladi. | `mobile/lib/offline_queue.dart`, `local_registration.dart`, `profile_sync.dart`; `mobile/test/local_registration_test.dart`, `profile_sync_test.dart`, `queue_backup_test.dart` |
 | Molning butun hayoti/tug‘ilish/o‘sish grafigi | **Rejada:** hozir ayrim tarixlar bor; maxsus tug‘ilish qaydi, to‘liq o‘sish grafigi va farm-to-table mahsulot partiyasi zanjiri qurilmagan. | Mavjud chegarasi: `mobile/lib/profile_views.dart`, `health_records.dart`, `ownership_records.dart`; alohida birth/growth moduli yo‘q |
 | Kasallik, emlash, davolash, veterinar ko‘rigi | **Hozir:** oflayn append-only hodisalar va tuzatuvchi qaydlar, MAA uchun idempotent sync. Tasdiqlangan belgi faqat serverning `veterinar` roli yozganida; ism kiritishning o‘zi tasdiq emas. Tashxis modeli yo‘q. | `mobile/lib/health_records.dart`, `health_screen.dart`; `backend/app/api/health.py`; `mobile/test/health_sync_test.dart`; `backend/tests/test_health.py`, `test_roles.py` |

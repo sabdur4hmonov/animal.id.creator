@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ t.annotate }}</h1>
+<p>{{ t.draw_box }}</p>
+<p>{{ photo.animal_id }} · {{ width }} × {{ height }}</p>
+{% if annotation %}<p>{{ t.version }} {{ annotation.revision }} · {{ annotation.actor_id }} · {{ annotation.created_at }}</p>{% endif %}
+<div id="drawing" style="position:relative;width:fit-content;max-width:100%;touch-action:none;cursor:crosshair">
+  <img id="original" src="/panel/photos/{{ photo.id }}" alt="{{ photo.animal_id }}" width="{{ width }}" height="{{ height }}" draggable="false" style="display:block;max-width:100%;height:auto">
+  <div id="box" style="position:absolute;border:3px solid #ffcd45;box-shadow:0 0 0 1px #173d2b;pointer-events:none" hidden></div>
+</div>
+<form id="annotation" data-endpoint="/panel/photos/{{ photo.id }}/annotate">
+  <div class="grid">
+  {% for name in ['X1','Y1','X2','Y2'] %}
+  <label>{{ name }} <input type="number" min="0" max="{{ width if loop.index0 % 2 == 0 else height }}" step="1" required value="{{ annotation.box[loop.index0] if annotation else '' }}"></label>
+  {% endfor %}
+  </div>
+  <button>{{ t.save_box }}</button><p id="annotation-error" role="alert"></p>
+</form>
+{% endblock %}
+{% block script %}
+<script nonce="{{ nonce }}">
+const form = document.getElementById('annotation');
+const fields = Array.from(form.querySelectorAll('input'));
+const drawing = document.getElementById('drawing');
+const outline = document.getElementById('box');
+const width = {{ width }}, height = {{ height }};
+let start = null;
+let frozen = null;
+function paint() {
+  const [x1,y1,x2,y2] = fields.map(field => field.valueAsNumber);
+  outline.hidden = !(0 <= x1 && x1 < x2 && x2 <= width && 0 <= y1 && y1 < y2 && y2 <= height);
+  if (outline.hidden) return;
+  outline.style.left = `${100*x1/width}%`;
+  outline.style.top = `${100*y1/height}%`;
+  outline.style.width = `${100*(x2-x1)/width}%`;
+  outline.style.height = `${100*(y2-y1)/height}%`;
+}
+function point(event) {
+  const rect = drawing.getBoundingClientRect();
+  return [Math.round(Math.min(1, Math.max(0,(event.clientX-rect.left)/rect.width))*width),
+          Math.round(Math.min(1, Math.max(0,(event.clientY-rect.top)/rect.height))*height)];
+}
+function move(event) {
+  if (!start || event.pointerId !== start.id) return;
+  const [x,y] = point(event);
+  const [a,b] = start.point;
+  [Math.min(x,a),Math.min(y,b),Math.max(x,a),Math.max(y,b)].forEach((value,i) => fields[i].value = value);
+  paint();
+}
+drawing.addEventListener('pointerdown', event => {
+  if (frozen || start || event.button !== 0) return;
+  start = {id:event.pointerId,point:point(event)};
+  drawing.setPointerCapture(event.pointerId);
+  move(event);
+});
+drawing.addEventListener('pointermove', move);
+drawing.addEventListener('pointerup', event => {move(event); if (start?.id === event.pointerId) start=null;});
+drawing.addEventListener('pointercancel', event => {if (start?.id === event.pointerId) start=null;});
+fields.forEach(field => field.addEventListener('input', paint));
+paint();
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (outline.hidden && !frozen) return;
+  const button = form.querySelector('button');
+  button.disabled = true;
+  frozen ??= JSON.stringify({request_id: {{ request_id|tojson }}, expected_revision: {{ annotation.revision if annotation else 0 }}, box: fields.map(field => field.valueAsNumber)});
+  fields.forEach(field => field.readOnly = true);
+  try {
+    const result = await fetch(form.dataset.endpoint, {method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:frozen});
+    if (!result.ok) throw Error();
+    location.reload();
+  } catch {
+    document.getElementById('annotation-error').textContent = {{ t.failed|tojson }};
+    button.disabled = false;
+  }
+});
+</script>
+{% endblock %}

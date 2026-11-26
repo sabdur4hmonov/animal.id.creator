@@ -7,6 +7,7 @@ from app.models.accounts import AccessAudit, UserAccount  # noqa: F401
 from app.models.business import Animal, AuditEvent, DuplicateCase  # noqa: F401
 from app.models.capture import Capture  # noqa: F401
 from app.models.health import HealthEvent  # noqa: F401
+from app.models.muzzle_annotation import MuzzleAnnotation  # noqa: F401
 from app.models.portal import BrowserSession, FieldSummary  # noqa: F401
 from app.models.public_verification import CodeRevocation, RateWindow, SlaughterCode  # noqa: F401
 from app.models.registry import AnimalNumberCounter, AnimalProfile, RegistryReceipt  # noqa: F401
