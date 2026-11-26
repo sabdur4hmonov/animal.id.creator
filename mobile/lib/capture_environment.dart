@@ -1,18 +1,22 @@
 import 'dart:io';
+
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+
 import 'api_client.dart';
 import 'device_signals.dart';
 import 'offline_queue.dart';
 import 'quality_control.dart';
 import 'queue_backup.dart';
 import 'species.dart';
+
 import 'package:gal/gal.dart';
 import 'package:flutter/services.dart';
+
 import 'burst_capture.dart';
 
 abstract class CaptureCamera {
@@ -194,51 +198,52 @@ class CaptureEnvironment {
        backup =
            backup ?? ((root, path) => compute(exportPhoneQueue, [root, path]));
 
-  factory CaptureEnvironment.native({String Function()? backupShareText}) =>
-      CaptureEnvironment(
-        fieldTools: true,
-        showOnboarding: true,
-        saveGallery: (path, name) async {
-          if (!await Gal.hasAccess(toAlbum: true)) {
-            await Gal.requestAccess(toAlbum: true);
-          }
-          await Gal.putImageBytes(
-            await File(path).readAsBytes(),
-            album: 'BioLivestock',
-            name: name,
-          );
-        },
-        api: ApiClient(),
-        backend: apiBaseUrl.replaceAll(RegExp(r'/+$'), ''),
-        operatorId: authenticatedOperatorId,
-        openQueue: () async => OfflineQueue(
-          Directory(
-            '${(await getApplicationSupportDirectory()).path}/capture_queue',
-          ),
-        ),
-        openCamera: NativeCaptureCamera.open,
-        gps: () => captureLocation(
-          NativeLocationAccess(),
-          Platform.isAndroid ? 'android_location' : 'ios_location',
-        ),
-        deviceSignals: readDeviceSignals,
-        quality: (photo, config) async => compute(checkLocalQuality, {
-          'bytes': await photo.readAsBytes(),
-          'quality': config.quality,
-        }),
-        exportDirectory: () async => Directory(
-          '${(await getTemporaryDirectory()).path}/capture_exports',
-        ),
-        share: (file, origin) async {
-          await SharePlus.instance.share(
-            ShareParams(
-              files: [XFile(file.path)],
-              sharePositionOrigin: origin,
-              text:
-                  backupShareText?.call() ??
-                  'Chorvam phone backup — save a copy outside this app.',
-            ),
-          );
-        },
+  factory CaptureEnvironment.native({
+    String Function()? backupShareText,
+    Future<void> Function()? networkGuard,
+  }) => CaptureEnvironment(
+    fieldTools: true,
+    showOnboarding: true,
+    saveGallery: (path, name) async {
+      if (!await Gal.hasAccess(toAlbum: true)) {
+        await Gal.requestAccess(toAlbum: true);
+      }
+      await Gal.putImageBytes(
+        await File(path).readAsBytes(),
+        album: 'BioLivestock',
+        name: name,
       );
+    },
+    api: ApiClient(networkGuard: networkGuard),
+    backend: apiBaseUrl.replaceAll(RegExp(r'/+$'), ''),
+    operatorId: authenticatedOperatorId,
+    openQueue: () async => OfflineQueue(
+      Directory(
+        '${(await getApplicationSupportDirectory()).path}/capture_queue',
+      ),
+    ),
+    openCamera: NativeCaptureCamera.open,
+    gps: () => captureLocation(
+      NativeLocationAccess(),
+      Platform.isAndroid ? 'android_location' : 'ios_location',
+    ),
+    deviceSignals: readDeviceSignals,
+    quality: (photo, config) async => compute(checkLocalQuality, {
+      'bytes': await photo.readAsBytes(),
+      'quality': config.quality,
+    }),
+    exportDirectory: () async =>
+        Directory('${(await getTemporaryDirectory()).path}/capture_exports'),
+    share: (file, origin) async {
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path)],
+          sharePositionOrigin: origin,
+          text:
+              backupShareText?.call() ??
+              'Chorvam phone backup — save a copy outside this app.',
+        ),
+      );
+    },
+  );
 }

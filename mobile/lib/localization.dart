@@ -75,9 +75,9 @@ class _FieldLocalizationsDelegate
   @override
   Future<FieldLocalizations> load(Locale locale) async {
     final code = AppLanguage.forLocale(locale).code;
-    final decoded =
-        jsonDecode(await rootBundle.loadString('assets/l10n/$code.json'))
-            as Map;
+    final decoded = jsonDecode(
+      await rootBundle.loadString('assets/l10n/$code.json'),
+    ) as Map;
     return FieldLocalizations(Map<String, String>.from(decoded));
   }
 
@@ -116,6 +116,10 @@ String? animalValidation(BuildContext context, String? error) =>
     error == null ? null : UiText(error).resolve(context);
 
 UiText userError(Object error) {
+  if (error is StateError &&
+      error.message == 'A foreground or background upload is already running') {
+    return const UiText('A foreground or background upload is already running');
+  }
   final raw = error.toString();
   final status = error is RegistryApiError
       ? error.status

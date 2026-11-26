@@ -35,12 +35,15 @@ class ApiClient {
   final http.Client _client;
   final String _token;
   final String _baseUrl;
+  final Future<void> Function()? _networkGuard;
 
   ApiClient({
     http.Client? client,
     String token = apiToken,
     String baseUrl = apiBaseUrl,
-  }) : _client = client ?? http.Client(),
+    Future<void> Function()? networkGuard,
+  }) : _networkGuard = networkGuard,
+       _client = client ?? http.Client(),
        _token = token,
        _baseUrl = baseUrl;
   Uri endpoint(String path) =>
@@ -57,6 +60,7 @@ class ApiClient {
   }
 
   Future<List<SpeciesConfig>> loadSpecies() async {
+    await _networkGuard?.call();
     final response = await _client
         .get(endpoint('/api/v1/species'), headers: _headers)
         .timeout(const Duration(seconds: 15));
@@ -82,6 +86,7 @@ class ApiClient {
     String requestKey,
   ) async {
     final headers = _headers;
+    await _networkGuard?.call();
     final health = await _client
         .get(endpoint('/health'), headers: headers)
         .timeout(const Duration(seconds: 15));
@@ -99,6 +104,8 @@ class ApiClient {
       ..headers['Idempotency-Key'] = requestKey
       ..fields['metadata'] = jsonEncode(metadata)
       ..files.add(await http.MultipartFile.fromPath('image', imagePath));
+    // Wi-Fi can disappear between the health check and the JPEG transfer.
+    await _networkGuard?.call();
     final response = await (() async {
       return http.Response.fromStream(await _client.send(request));
     })().timeout(const Duration(seconds: 90));
@@ -114,6 +121,7 @@ class ApiClient {
   }
 
   Future<dynamic> registryGet(String path) async {
+    await _networkGuard?.call();
     final response = await _client
         .get(endpoint(path), headers: _headers)
         .timeout(const Duration(seconds: 20));
@@ -131,6 +139,7 @@ class ApiClient {
     Map<String, dynamic> body,
     String key,
   ) async {
+    await _networkGuard?.call();
     final response = await _client
         .post(
           endpoint(path),

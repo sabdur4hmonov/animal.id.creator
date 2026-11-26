@@ -1,4 +1,4 @@
-# Chorvam roadmap — 2026-11-12
+# Chorvam roadmap — 2026-11-27
 
 These phases describe validation dependencies, not a claim that every phase is
 finished in the field. Data-independent pilot modules were brought forward by
@@ -7,7 +7,7 @@ for the feature-by-feature boundary and [PROGRESS.md](../PROGRESS.md) for checks
 
 ## Phase 1 — Cattle collection and pilot foundation
 
-Built: native camera/single-photo and four-second JPEG burst, real blur/exposure checks, offline L-ID profiles and image/measurement history, side-photo/scale collection, immutable local journals, ZIP/CSV, manual idempotent L-to-MAA registration/upload, server QC/files/PostgreSQL and species-aware muzzle cropping slot. Without a trained muzzle checkpoint, quality-approved originals remain pending_model. The later pilot backlog adds append-only health/corrections and ownership/sale history, revocable private-by-default slaughter QR, UZ/RU private partner panel, five roles/password security, isolated HTTPS deployment/backup/monitor tooling, four-language onboarding and separate non-networked synthetic demo. Local automated/synthetic Docker checks do not replace latest-APK phone/farm testing. Collect labeled cattle sessions before calling the dataset/model ready.
+Native camera and four-second JPEG bursts feed local quality checks, offline L-ID profiles, independent side-photo and scale records, and immutable ZIP/CSV evidence. Operators explicitly issue MAA IDs. Android can then send eligible saved requests in the background when enabled. The backend stores originals and PostgreSQL metadata, uses a permissive muzzle detector, and preserves quality-approved originals as `pending_model` until weights are installed. Admin box revisions, animal-disjoint COCO splits and synthetic training make the real dataset workflow ready. Health, ownership and birth histories, a restricted partner panel, slaughter QR, four-language privacy and consent, field reports, and separate NAMUNA builds support the pilot. The remaining field work is labeled cattle, device checks and a real pilot deployment.
 
 ## Phase 2 — Cattle embeddings and matching
 
@@ -19,7 +19,7 @@ Built groundwork includes configurable Moire/reflection/boundary and client GPS/
 
 ## Phase 4 — Measured weight, valuation and finance pilot
 
-Formula math (Trukhanovsky/Schoorl), carcass-yield price scenarios, same-frame depth snapshot/fast/contour geometry, repeatability gates, mode-separated optional append-only scale correction, price history and role-guarded finance status are implemented and synthetically tested. Actual weight/valuation accuracy is uncalibrated: measure real animals against a scale and test supported hardware; side photos alone produce no weight. Partner panel/status records do not issue loans, insurance policies or legal title. Marketplace, payment, external bank/insurer/government integrations and growth/birth features remain separate future work after measured pilot need and permissions.
+Trukhanovsky and Schoorl formulas, carcass-yield price scenarios, same-frame depth snapshot/fast/contour geometry, repeatability gates, mode-separated scale correction, and role-guarded finance status are implemented and synthetically tested. Growth views show scale results and AR estimates separately. Field calibration needs measured animals, paired scale weights and supported Android hardware. Side photos are retained for future training. Marketplace and payments need a legal and commercial decision. External bank, insurer and VIS-CHINOR integrations require authorized access. The pilot registry holds status evidence for partners.
 
 ## Phase 5 — Sheep and measured pilot expansion
 

@@ -7,7 +7,13 @@ snapshots are preserved in `docs/history/PROGRESS_THROUGH_2026-11-12.md`.
 
 ## Exact current stop point
 
-**New eight-item backlog authorized 2026-11-26**, attachment
+All eight items below are implemented and have passed the local verification
+cycle. The final Android artifacts are version 0.2.1+3. Stop expanding features
+after the Git publication checkpoint below. The next meaningful work is a
+physical-device acceptance run and a consented cattle pilot with independently
+known IDs, labeled muzzle images and paired scale weights.
+
+**Eight-item backlog authorized 2026-11-26**, attachment
 `48c9bdd0-d83f-4558-a927-3a2d271a8909/Pasted text.txt`. The old stop instruction
 applied only to the completed nine-item backlog below. Live Git initially clean,
 HEAD bb5d380, fetched origin/main 0/0. No AGENTS.md found.
@@ -183,12 +189,39 @@ and actual distribution remain decisions for Sardorbek.
 | `chorvam-version-prod-20261127/app-prod-release.apk` | `63e7ae607098f9aa3c99162523326e1de5aa31ef0973d2524c8aaf6e30238b61` |
 | `chorvam-version-demo-20261127/app-demo-release.apk` | `0439e66c5261ff42622114909d5cf5cf6e2c238aa6837f5aaad801e906310f4e` |
 
-Item 8 uses `data/dev/audit-stage8-source-20261126`
-and `data/dev/audit-stage8-mobile-20261127`. Exact backend snapshot passed
-264 tests, Ruff and a network-disabled CPU detector smoke. Mobile analyzer
-and 229 tests passed. The network fixture changes the network after the
-health response and checks that no JPEG request is made. Next integrate the
-tested mobile files, build both 0.2.1+3 APKs and publish. No phone or adb.
+Commit `a7eaf0b` passed publication audit and fast-forward push. The live
+ahead/behind count afterward was `0  0`.
+
+**Item 8 integrated and test-verified.** The detector distinguishes an absent
+checkpoint from an existing non-regular path. The latter is unavailable.
+Inference's score prefilter now preserves the configured inclusive boundary.
+Accepted crops carry the checkpoint byte digest and file fingerprint. Native
+background mode rechecks constraints before every request, including just
+before the multipart JPEG transfer. The network fixture disables the guard
+after the health response and confirms no upload request and unchanged local
+bytes. WorkManager's Apache license is included in the APK asset bundle.
+
+Current source matches the audit snapshots `data/dev/audit-stage8-source-20261126`
+and `data/dev/audit-stage8-mobile-20261127`. We directly ran 264 backend tests,
+Ruff, Flutter analyzer, 229 Flutter tests and network-disabled CPU Docker
+detector/QR smoke. Alembic has a single head 0011. Cattle is active and sheep
+disabled. Kotlin incremental compilation remains off.
+
+Both arm64 APKs were built and archived. Actual manifest checks confirmed
+versionName 0.2.1, versionCode 3, min API 24, target API 36 and the original
+signer. Prod includes the WorkManager initializer and network permissions.
+NAMUNA has the separate .demo package and omits the initializer, INTERNET and
+ACCESS_NETWORK_STATE. ZIP integrity, all four config and locale bundles, the
+privacy policy, and the WorkManager license match the source.
+
+| Final APK (under ignored data/artifacts) | SHA-256 |
+|---|---|
+| `chorvam-audit-prod-20261127/app-prod-release.apk` | `f41532201555da5e37b97c80df8154482878122548a1bebd7cd0ae57fc454d88` |
+| `chorvam-audit-demo-20261127/app-demo-release.apk` | `593f8ad7bc4ac1afe5c83fe30e43421fc6d374e922b53823afba4a24fe9ab6f3` |
+
+Release and test logs: `data/dev/audit-stage8-*.log`.
+Device runtime, camera/AR, actual Android background scheduling and biometric
+or weight accuracy remain unverified for this build. No adb or phone testing.
 
 ## Earlier completed backlog
 

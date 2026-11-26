@@ -26,11 +26,14 @@ class MuzzleRuntime:
         self.model = model.eval()
         self.names = dict(enumerate(classes))
 
-    def predict(self, image: np.ndarray, image_size: int) -> dict:
+    def predict(self, image: np.ndarray, image_size: int, confidence: float = 0.0) -> dict:
         import torch
 
         self.model.transform.min_size = (image_size,)
         self.model.transform.max_size = image_size
+        # Torchvision discards scores <= its threshold before returning them.
+        # Keep the configured boundary and let the wrapper apply its >= rule.
+        self.model.roi_heads.score_thresh = float(np.nextafter(np.float32(confidence), np.float32(-np.inf)))
         rgb = np.ascontiguousarray(image[:, :, ::-1].transpose(2, 0, 1))
         tensor = torch.from_numpy(rgb).to(dtype=torch.float32).div(255)
         with torch.inference_mode():

@@ -1,4 +1,4 @@
-# Chorvam architecture — 2026-11-12
+# Chorvam architecture — 2026-11-27
 
 ## Boundaries and species configuration
 
@@ -20,6 +20,13 @@ box and QC-checks the crop. COCO cow boxes are not nose models. No trained muzzl
 checkpoint exists: accepted original is `pending_model`, not a confirmed muzzle
 or animal identity. A present broken model is unavailable rather than silently
 accepted. Existing pending originals are not silently reprocessed.
+
+An admin can record versioned boxes on protected originals. Every revision keeps
+source SHA, actor and time. The export uses the latest revision and partitions
+by animal ID. Exact/pixel duplicates across animal IDs stop export. The CPU/GPU
+training tools emit a versioned checkpoint, digest and evaluation counts.
+Only synthetic examples have gone through training and evaluation so far.
+See [the training guide](MUZZLE_TRAINING.md).
 
 Server EXIF orientation/normalization, decoded-pixel/encoded-byte limits,
 Laplacian variance and full-image lighting histogram remain authoritative; mobile
@@ -46,6 +53,12 @@ Four-second burst saves selected original JPEGs, not MP4, and each frame needs i
 own animal confirmation. Whole-body left/right photos and dated actual scale
 observations support future data collection, without photo-derived weight.
 
+The field report groups immutable shutter starts, completion results and saved
+photos by local visit date. It separates unfinished attempts from quality
+rejections, uses operator decisions for rescan denominators, and compares
+scale observations only with their linked valid AR evidence. CSV and PNG use
+the same counts. The demo report uses an empty data source.
+
 AR snapshot unprojects tapped pixels from each frozen frame's own depth/confidence,
 intrinsics and pose. Left/right segments never join points across frames; repeat
 rules gate the combined estimate. Optional front width is measured within its own
@@ -67,6 +80,18 @@ financial status, user/session/rate state are mutable projections with optimisti
 version checks where applicable. Sale price is optional whole UZS, not a payment.
 Compact field summaries sync only explicit tag/valid measurement/scale records;
 raw depth remains local/ZIP. Health and ownership have their own frozen retry flows.
+Birth dates retain exact/estimated status, sex, breed, notes and optional
+mother IDs. A correction appends to the latest revision. The server serializes
+same-species lineage edits and rejects cycles. Child links follow the current
+revision. Growth views keep dated scale observations separate from AR estimates.
+
+Opt-in Android WorkManager schedules saved photos and existing health,
+ownership and birth requests for a configured backend and operator. Wi-Fi-only
+mode checks the transport. Network and battery constraints, bounded work and
+backoff apply. The worker checks before each HTTP request, including the
+transition from health preflight to multipart upload. Foreground and worker
+writes share a lease. Only the operator
+can request L-to-MAA registration. Profile summaries stay explicit.
 
 Bearer credentials remain supported. Five authoritative roles are admin, operator,
 veterinar, bank_viewer, bank_officer. Operator management is scoped to its records;
@@ -85,6 +110,14 @@ capabilities with rate limits and no-store/no-referrer policy. Their strict publ
 projection contains ID, slaughter date, facility and latest unsuperseded verified
 vet examination only—never owner/GPS/price. This is a registry report, not physical
 slaughter verification, laboratory testing or legal title/credit approval.
+
+The same four-language privacy policy is bundled offline and served at
+`/privacy`. Operator acknowledgement is versioned and gates normal collection
+and scheduled uploads. Owner consent is an operator attestation retained in
+the local journal alongside each fresh owner entry. Existing frozen API
+requests replay their original bodies. The pilot controller must set the
+retention schedule and handle access or deletion requests.
+See [the privacy policy](PRIVACY_POLICY.md).
 
 ## Deployment, demo and verification
 
@@ -106,12 +139,14 @@ unverified; automated tests use synthetic records/images. Evidence paths/counts
 and artifact hashes live in PROGRESS.md, ignored raw evidence under data/.
 
 First-run guide completion is a UI preference outside immutable journals. Android
-prod flavor preserves package/version/signer; .demo has its own OS sandbox and
+prod flavor preserves its package and signer. Release version code increases
+for separately distributed builds. The .demo flavor has its own OS sandbox and
 demo_capture_queue, six original NAMUNA drawings, read-only profiles and persistent
 above-Navigator disclosure. Installed native package chooses mode before workflows;
 unknown mode fails closed. Demo has no INTERNET permission and API calls are also
 blocked in Dart. It cannot capture, measure or send synthetic records. It is a
 presentation aid, not evidence of recognition/weight accuracy.
+[Play release preparation](PLAY_STORE_READINESS.md).
 
 Research-only embeddings/evaluation remain in `research/`, with separate model
 configs and no production vector DB/identity endpoint. Heuristic anti-spoof signals
@@ -121,6 +156,9 @@ See ROADMAP.md, STATUS_FOR_PITCH.md, ACCESS_ROLES.md and DEPLOY_RUNBOOK.md.
 
 The detector uses torchvision MobileNetV3 Faster R-CNN. The versioned tensor
 checkpoint is loaded with weights_only and the SHA-256 identifies the exact
-byte stream used to build the cached model. Both pretrained weight sources are
+byte stream used to build the cached model. The file fingerprint is recorded
+without its absolute path. Existing non-regular checkpoint paths are
+unavailable. Confidence filtering includes the configured boundary at the
+model output's floating-point precision. Both pretrained weight sources are
 disabled. The Linux runtime lock excludes Ultralytics and preserves the CPU
 PyTorch/torchvision pins. See NOTICE for the detector license and scope.

@@ -6,6 +6,10 @@ import 'package:flutter/services.dart';
 const syncChannel = MethodChannel('ai.biolivestock/background_sync');
 final _gateKey = Object();
 
+class BackgroundSyncPaused implements Exception {
+  const BackgroundSyncPaused();
+}
+
 /// The Android worker and foreground share a process gate. A nested call in one
 /// operation inherits the lease through its zone; independent calls wait/retry.
 Future<T> withSyncGate<T>(Future<T> Function() action) async {

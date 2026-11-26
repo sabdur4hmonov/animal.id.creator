@@ -1,6 +1,7 @@
 """Species-configured permissive torchvision inference; no implicit downloads."""
 
 import hashlib
+import stat
 from dataclasses import dataclass
 from pathlib import Path
 from threading import Lock
@@ -61,8 +62,10 @@ class NoseDetector:
 
     @staticmethod
     def _fingerprint(path: Path) -> tuple:
-        stat = path.stat()
-        return (str(path), stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size, stat.st_ino)
+        info = path.stat()
+        if not stat.S_ISREG(info.st_mode):
+            raise DetectionUnavailable("Checkpoint path is not a regular file")
+        return (str(path), info.st_mtime_ns, info.st_ctime_ns, info.st_size, info.st_ino)
 
     def _load(self, path: Path, key: tuple):
         # Deserialize exactly the bytes whose digest is retained, not a second file read.
@@ -77,22 +80,23 @@ class NoseDetector:
         return model, digest
 
     def detect(self, image: np.ndarray, config: SpeciesConfig) -> DetectionResult | None:
-        path = self.checkpoint(config)
-        if not path.is_file():
-            return None
         # Transform size and cached modules are shared; serialize model access.
         with self._lock:
             try:
-                key = self._fingerprint(path)
+                path = self.checkpoint(config)
+                try:
+                    key = self._fingerprint(path)
+                except FileNotFoundError:
+                    return None
                 if key not in self._models:
                     self._load(path, key)
                 model, digest = self._models[key]
                 matches = [i for i, name in model.names.items() if i > 0 and name == config.model.class_name]
                 if len(matches) != 1:
                     raise DetectionUnavailable("Checkpoint must contain the configured muzzle class")
-                result = model.predict(image, config.model.image_size)
+                result = model.predict(image, config.model.image_size, config.model.confidence)
                 boxes = np.asarray(result["boxes"], dtype=float)
-                scores = np.asarray(result["scores"], dtype=float)
+                scores = np.asarray(result["scores"], dtype=np.float32)
                 labels = np.asarray(result["labels"])
                 count = len(scores)
                 if (
@@ -132,5 +136,6 @@ class NoseDetector:
                     "architecture": ARCHITECTURE,
                     "image_size": config.model.image_size,
                     "checkpoint_size_bytes": key[3],
+                    "checkpoint_fingerprint": hashlib.sha256(repr(key[1:]).encode("ascii")).hexdigest(),
                 },
             )

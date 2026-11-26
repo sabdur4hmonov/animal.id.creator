@@ -12,6 +12,62 @@ def test_missing_model_is_pending(tmp_path, sharp, config):
     assert NoseDetector(tmp_path).detect(sharp, config) is None
 
 
+def test_checkpoint_directory_is_reported_unavailable(tmp_path, sharp, config):
+    (tmp_path / config.model.checkpoint).mkdir(parents=True)
+    with pytest.raises(DetectionUnavailable, match="not a regular file"):
+        NoseDetector(tmp_path).detect(sharp, config)
+
+
+def test_torchvision_prefilter_does_not_truncate_configured_low_scores(sharp, monkeypatch):
+    import sys
+    from contextlib import nullcontext
+
+    from app.services.muzzle_model import MuzzleRuntime
+
+    class Tensor:
+        def __init__(self, values):
+            self.values = values
+
+        def detach(self):
+            return self
+
+        cpu = detach
+
+        def numpy(self):
+            return self.values
+
+    monkeypatch.setitem(
+        sys.modules,
+        "torch",
+        SimpleNamespace(
+            float32=np.float32,
+            inference_mode=nullcontext,
+            from_numpy=lambda _: SimpleNamespace(to=lambda **_: SimpleNamespace(div=lambda _: None)),
+        ),
+    )
+
+    class SyntheticRoi:
+        transform = SimpleNamespace()
+        roi_heads = SimpleNamespace(score_thresh=0.05)
+
+        def eval(self):
+            return self
+
+        def __call__(self, _):
+            scores = np.array([0.01, 0.005], dtype=np.float32)
+            selected = scores > self.roi_heads.score_thresh
+            return [
+                {
+                    "boxes": Tensor(np.ones((int(selected.sum()), 4))),
+                    "labels": Tensor(np.ones(2, dtype=int)[selected]),
+                    "scores": Tensor(scores[selected]),
+                }
+            ]
+
+    model = MuzzleRuntime(SyntheticRoi(), ["__background__", "muzzle"])
+    assert model.predict(sharp, 320, confidence=0.01)["scores"].tolist() == pytest.approx([0.01])
+
+
 def test_crop_padding(sharp, config):
     crop, bounds = crop_box(sharp, [200, 140, 400, 340], config.crop)
     assert bounds == [180, 120, 420, 360]
@@ -58,8 +114,9 @@ def test_select_configured_class_and_threshold(tmp_path, sharp, config, monkeypa
     path.parent.mkdir(parents=True)
     path.write_bytes(b"synthetic fixture")
 
-    def predict(image, image_size):
+    def predict(image, image_size, confidence):
         assert image is sharp and image_size == config.model.image_size
+        assert confidence == config.model.confidence
         return {"boxes": [[200, 140, 400, 340], [220, 180, 420, 380]], "labels": labels, "scores": scores}
 
     model = SimpleNamespace(names={0: "__background__", 1: "muzzle", 2: "cow"}, predict=predict)
@@ -69,7 +126,7 @@ def test_select_configured_class_and_threshold(tmp_path, sharp, config, monkeypa
         with pytest.raises(FramingError, match=failure):
             detector.detect(sharp, config)
     else:
-        assert detector.detect(sharp, config).metadata["confidence"] == config.model.confidence
+        assert detector.detect(sharp, config).metadata["confidence"] == pytest.approx(config.model.confidence)
 
 
 def test_corrupt_existing_checkpoint_is_unavailable(tmp_path, sharp, config):

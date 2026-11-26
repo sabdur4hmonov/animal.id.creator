@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+
 import 'capture_screen.dart';
 import 'app_design.dart';
+
 import 'package:flutter_localizations/flutter_localizations.dart';
+
 import 'capture_environment.dart';
 import 'localization.dart';
 import 'uzbek_cyrillic_material.dart';
@@ -22,14 +25,16 @@ Future<void> chorvamBackgroundUpload() async {
       result = const BackgroundSyncResult(0, false);
       return;
     }
-    final native = CaptureEnvironment.native();
+    Future<bool> allowed() async =>
+        await syncChannel.invokeMethod<bool>('allowed') == true;
+    final native = CaptureEnvironment.native(
+      networkGuard: () async {
+        if (!await allowed()) throw const BackgroundSyncPaused();
+      },
+    );
     environment = native;
     result = await withWorkerLease(
-      () => runBackgroundSync(
-        native,
-        allowed: () async =>
-            await syncChannel.invokeMethod<bool>('allowed') == true,
-      ),
+      () => runBackgroundSync(native, allowed: allowed),
     );
   } catch (_) {
     // An engine initialization or local storage error keeps evidence queued.

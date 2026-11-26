@@ -14,6 +14,7 @@ import 'local_profiles.dart';
 import 'local_registration.dart';
 import 'ownership_records.dart';
 import 'registry_journal.dart';
+import 'sync_gate.dart';
 
 class BackgroundSyncResult {
   const BackgroundSyncResult(this.errors, this.retry);
@@ -26,7 +27,8 @@ bool syncShouldRetry(Object error) {
   if (error is RegistryApiError) {
     return error.status >= 500 || error.status == 429;
   }
-  return error is SocketException ||
+  return error is BackgroundSyncPaused ||
+      error is SocketException ||
       error is TimeoutException ||
       error is http.ClientException;
 }
