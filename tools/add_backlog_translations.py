@@ -5,6 +5,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = [
+    ('Field report', 'Dala hisoboti', 'Дала ҳисоботи', 'Полевой отчёт'),
+    ('Visit date', 'Tashrif sanasi', 'Ташриф санаси', 'Дата выезда'),
+    ('No field report data', 'Dala hisoboti uchun ma’lumot yo‘q', 'Дала ҳисоботи учун маълумот йўқ', 'Данных для полевого отчёта нет'),
+    ('Animals with saved photos: {0} · photos: {1}', 'Rasmli mollar: {0} · suratlar: {1}', 'Расмли моллар: {0} · суратлар: {1}', 'Животные со снимками: {0} · снимки: {1}'),
+    ('Recorded capture attempts: {0} · unfinished: {1}', 'Qayd etilgan urinishlar: {0} · tugallanmagan: {1}', 'Қайд этилган уринишлар: {0} · тугалланмаган: {1}', 'Записано попыток: {0} · незавершённых: {1}'),
+    ('Attempts with a quality pass: {0} · rejected by quality: {1}', 'Sifatdan o‘tgan urinishlar: {0} · rad etilgan: {1}', 'Сифатдан ўтган уринишлар: {0} · рад этилган: {1}', 'Попытки с годным кадром: {0} · отклонено по качеству: {1}'),
+    ('Cancelled or interrupted attempts: {0}', 'Bekor qilingan yoki uzilgan urinishlar: {0}', 'Бекор қилинган ёки узилган уринишлар: {0}', 'Отменено или прервано попыток: {0}'),
+    ('JPEG quality checks passed: {0}/{1}', 'Sifatdan o‘tgan JPEG: {0}/{1}', 'Сифатдан ўтган JPEG: {0}/{1}', 'JPEG прошли проверку качества: {0}/{1}'),
+    ('Capture rejection reason: {0} · {1}', 'Rad etish sababi: {0} · {1}', 'Рад этиш сабаби: {0} · {1}', 'Причина отклонения: {0} · {1}'),
+    ('Other quality rejection', 'Sifat bo‘yicha boshqa sabab', 'Сифат бўйича бошқа сабаб', 'Другая причина по качеству'),
+    ('Capture time per timed animal: {0}s · animals: {1}', 'Bir molga o‘rtacha surat olish vaqti: {0} soniya · mollar: {1}', 'Бир молга ўртача сурат олиш вақти: {0} сония · моллар: {1}', 'Среднее время съёмки: {0} с на животное · животных: {1}'),
+    ('No capture timing data', 'Surat olish vaqti qayd etilmagan', 'Сурат олиш вақти қайд этилмаган', 'Время съёмки не записано'),
+    ('Burst frames: {0} seen · {1} checked · {2} reviewed · {3} selected', 'Kadrlar: {0} olindi · {1} tekshirildi · {2} ko‘rsatildi · {3} tanlandi', 'Кадрлар: {0} олинди · {1} текширилди · {2} кўрсатилди · {3} танланди', 'Кадры серии: {0} получено · {1} проверено · {2} показано · {3} выбрано'),
+    ('{0} average absolute scale difference: {1} kg · pairs: {2}', '{0} tarozidan o‘rtacha mutlaq farqi: {1} kg · juftlik: {2}', '{0} тарозидан ўртача мутлақ фарқи: {1} кг · жуфтлик: {2}', '{0}, средняя абсолютная разница с весами: {1} кг · пар: {2}'),
+    ('No paired scale and AR data', 'Tarozi va AR juftligi yo‘q', 'Тарози ва AR жуфтлиги йўқ', 'Парных данных весов и AR нет'),
+    ('Share report CSV', 'Hisobot CSVsini ulashish', 'Ҳисобот CSVсини улашиш', 'Поделиться отчётом CSV'),
+    ('Share report PNG', 'Hisobot rasmini ulashish', 'Ҳисобот расмини улашиш', 'Поделиться отчётом PNG'),
     ('Background sync', 'Fon sinxronlash', 'Фон синхронлаш', 'Фоновая синхронизация'),
     ('Sync sends existing server-linked records when the network allows it. Register new animals yourself.', 'Aloqa bo‘lganda serverga bog‘langan qaydlar yuboriladi. Yangi molni o‘zingiz ro‘yxatlang.', 'Алоқа бўлганда серверга боғланган қайдлар юборилади. Янги молни ўзингиз рўйхатланг.', 'При наличии сети отправляются записи, привязанные к серверу. Новых животных регистрируйте сами.'),
     ('Background sync settings could not be read or saved', 'Fon sinxronlash sozlamasi ochilmadi yoki saqlanmadi', 'Фон синхронлаш созламаси очилмади ёки сақланмади', 'Не удалось прочитать или сохранить настройки синхронизации'),

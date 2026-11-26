@@ -522,5 +522,22 @@
   "Background sync has not run yet": "Fon sinxronlash hali ishlamagan",
   "Background sync errors: {0}": "Fon sinxronlash xatolari: {0}",
   "Refresh sync status": "Sinxronlash holatini yangilash",
-  "A foreground or background upload is already running": "Yuborish ishlayapti, biroz kutib qayta urining"
+  "A foreground or background upload is already running": "Yuborish ishlayapti, biroz kutib qayta urining",
+  "Field report": "Dala hisoboti",
+  "Visit date": "Tashrif sanasi",
+  "No field report data": "Dala hisoboti uchun ma’lumot yo‘q",
+  "Animals with saved photos: {0} · photos: {1}": "Rasmli mollar: {0} · suratlar: {1}",
+  "Recorded capture attempts: {0} · unfinished: {1}": "Qayd etilgan urinishlar: {0} · tugallanmagan: {1}",
+  "Attempts with a quality pass: {0} · rejected by quality: {1}": "Sifatdan o‘tgan urinishlar: {0} · rad etilgan: {1}",
+  "Cancelled or interrupted attempts: {0}": "Bekor qilingan yoki uzilgan urinishlar: {0}",
+  "JPEG quality checks passed: {0}/{1}": "Sifatdan o‘tgan JPEG: {0}/{1}",
+  "Capture rejection reason: {0} · {1}": "Rad etish sababi: {0} · {1}",
+  "Other quality rejection": "Sifat bo‘yicha boshqa sabab",
+  "Capture time per timed animal: {0}s · animals: {1}": "Bir molga o‘rtacha surat olish vaqti: {0} soniya · mollar: {1}",
+  "No capture timing data": "Surat olish vaqti qayd etilmagan",
+  "Burst frames: {0} seen · {1} checked · {2} reviewed · {3} selected": "Kadrlar: {0} olindi · {1} tekshirildi · {2} ko‘rsatildi · {3} tanlandi",
+  "{0} average absolute scale difference: {1} kg · pairs: {2}": "{0} tarozidan o‘rtacha mutlaq farqi: {1} kg · juftlik: {2}",
+  "No paired scale and AR data": "Tarozi va AR juftligi yo‘q",
+  "Share report CSV": "Hisobot CSVsini ulashish",
+  "Share report PNG": "Hisobot rasmini ulashish"
 }

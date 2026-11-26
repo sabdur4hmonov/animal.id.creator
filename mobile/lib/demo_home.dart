@@ -10,6 +10,7 @@ import 'field_store.dart';
 import 'local_profiles.dart';
 import 'localization.dart';
 import 'profile_views.dart';
+import 'field_report_screen.dart';
 
 /// Demonstration-only drawings, never camera photographs or upload queue entries.
 class DemoSeed {
@@ -224,6 +225,15 @@ class _DemoHomeState extends State<DemoHome> {
                 ),
               ),
               child: const FieldText(UiText('Field guide')),
+            ),
+            OutlinedButton(
+              onPressed: () => Navigator.push<void>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const FieldReportScreen.demo(),
+                ),
+              ),
+              child: const FieldText(UiText('Field report')),
             ),
             for (final profile in data.profiles)
               ProfileCard(

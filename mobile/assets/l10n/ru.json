@@ -522,5 +522,22 @@
   "Background sync has not run yet": "Фоновая синхронизация ещё не запускалась",
   "Background sync errors: {0}": "Ошибки фоновой синхронизации: {0}",
   "Refresh sync status": "Обновить состояние синхронизации",
-  "A foreground or background upload is already running": "Отправка уже идёт. Повторите попытку позже."
+  "A foreground or background upload is already running": "Отправка уже идёт. Повторите попытку позже.",
+  "Field report": "Полевой отчёт",
+  "Visit date": "Дата выезда",
+  "No field report data": "Данных для полевого отчёта нет",
+  "Animals with saved photos: {0} · photos: {1}": "Животные со снимками: {0} · снимки: {1}",
+  "Recorded capture attempts: {0} · unfinished: {1}": "Записано попыток: {0} · незавершённых: {1}",
+  "Attempts with a quality pass: {0} · rejected by quality: {1}": "Попытки с годным кадром: {0} · отклонено по качеству: {1}",
+  "Cancelled or interrupted attempts: {0}": "Отменено или прервано попыток: {0}",
+  "JPEG quality checks passed: {0}/{1}": "JPEG прошли проверку качества: {0}/{1}",
+  "Capture rejection reason: {0} · {1}": "Причина отклонения: {0} · {1}",
+  "Other quality rejection": "Другая причина по качеству",
+  "Capture time per timed animal: {0}s · animals: {1}": "Среднее время съёмки: {0} с на животное · животных: {1}",
+  "No capture timing data": "Время съёмки не записано",
+  "Burst frames: {0} seen · {1} checked · {2} reviewed · {3} selected": "Кадры серии: {0} получено · {1} проверено · {2} показано · {3} выбрано",
+  "{0} average absolute scale difference: {1} kg · pairs: {2}": "{0}, средняя абсолютная разница с весами: {1} кг · пар: {2}",
+  "No paired scale and AR data": "Парных данных весов и AR нет",
+  "Share report CSV": "Поделиться отчётом CSV",
+  "Share report PNG": "Поделиться отчётом PNG"
 }

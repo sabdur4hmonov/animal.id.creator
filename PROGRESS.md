@@ -115,13 +115,36 @@ initializer and network permissions. The demo removes all three. Logs
 | `chorvam-background-prod-20261126/app-prod-release.apk` | `abb3eac53b3dad84b2c80f7d56cad3e157db26b95020508401c9d5e70bffe0db` |
 | `chorvam-background-demo-20261126/app-demo-release.apk` | `30d1f4b78dc269c6a8ea4166124f1b1676825bdcebe0bbf0a490e0bb4e7b7959` |
 
-Items 5–7 have isolated work in progress. Field report integration script
-`data/dev/stage5-integrate-mobile-20261126.py` and candidate mobile source
-`data/dev/report-stage5-source-20261126` keep later builds separate from the
-current sync APKs. Privacy policy's standalone Docker image and four public
-routes were checked only on the dedicated loopback stack using synthetic setup.
-App consent, ownership integration, release version change and final audit
-are pending. No phone or adb.
+Commit `c1b284d` passed the public-repo audit and ordinary push. Live
+ahead/behind after publication `0  0`.
+
+**Item 5 implemented and APK-verified.** Each single or burst shutter press
+records an append-only start and a separate completion. A report groups by
+local visit date, distinguishes unfinished attempts, counts QC and raw/reviewed
+burst frames, and preserves original capture confirmation behavior. Assignment
+timing uses attempts tied to only one animal. Rescan denominators are based on
+operator decisions. Both formulas' scale differences use linked valid AR and
+scale rows. Standalone CSV and PNG were exercised with synthetic evidence
+through the app's share callback. The demo report ignores the demo roster.
+Older unrecorded attempts and time stay unknown. QC reason aggregation maps to
+known localized labels. Analyzer clean and 221 Flutter tests passed after
+fixing the locale catalog check, plus 261 backend tests and clean Ruff. Both
+APKs preserve package and signer, and
+all four locale catalogs and bundled YAMLs match. Logs `data/dev/field-report-*`.
+Physical camera, share sheet and real field metrics remain unverified.
+
+| Stage 5 APK (under ignored data/artifacts) | SHA-256 |
+|---|---|
+| `chorvam-field-report-prod-20261126/app-prod-release.apk` | `edbb9ee7c367ae998471be0df5f54d57ba672c7b4ebe57a2025af4f90c20acf3` |
+| `chorvam-field-report-demo-20261126/app-demo-release.apk` | `96253cf87ffd55390dca5275475d005c65e105885b5e9420f9fb175726374928` |
+
+**Item 6 staged as an isolated candidate.** Four public policy routes and
+login link worked in the dedicated Docker loopback stack. Privacy app tests
+passed storage append-only/reopen and four languages at 320×720/200%.
+Existing owner forms passed focused updates on the same isolated candidate.
+Next integrate the candidate on main and verify the final source and releases.
+Items 7–8 are prepared as ignored scripts under `data/dev`. The final detector
+fix passed the network-disabled CPU container smoke. No phone or adb.
 
 ## Completed backlog
 

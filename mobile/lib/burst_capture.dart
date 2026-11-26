@@ -126,6 +126,7 @@ class BurstCollector {
   final Map rules, qualityRules;
   final candidates = <BurstCandidate>[];
   int seen = 0, analyzed = 0;
+  final rejectionReasons = <String, int>{};
   DateTime? last;
   LocalQuality? latest;
   String? fallback;
@@ -147,7 +148,12 @@ class BurstCollector {
     last = frame.observedAt;
     analyzed++;
     final quality = latest = checkFrameQuality(frame, qualityRules);
-    if (!quality.passed) return;
+    if (!quality.passed) {
+      for (final reason in quality.reasons) {
+        rejectionReasons.update(reason, (n) => n + 1, ifAbsent: () => 1);
+      }
+      return;
+    }
     if (candidates.length == rules['best_frame_count'] &&
         quality.blurVariance <= candidates.last.quality.blurVariance) {
       return;

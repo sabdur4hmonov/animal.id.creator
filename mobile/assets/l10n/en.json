@@ -522,5 +522,22 @@
   "Background sync has not run yet": "Background sync has not run yet",
   "Background sync errors: {0}": "Background sync errors: {0}",
   "Refresh sync status": "Refresh sync status",
-  "A foreground or background upload is already running": "A foreground or background upload is already running"
+  "A foreground or background upload is already running": "A foreground or background upload is already running",
+  "Field report": "Field report",
+  "Visit date": "Visit date",
+  "No field report data": "No field report data",
+  "Animals with saved photos: {0} · photos: {1}": "Animals with saved photos: {0} · photos: {1}",
+  "Recorded capture attempts: {0} · unfinished: {1}": "Recorded capture attempts: {0} · unfinished: {1}",
+  "Attempts with a quality pass: {0} · rejected by quality: {1}": "Attempts with a quality pass: {0} · rejected by quality: {1}",
+  "Cancelled or interrupted attempts: {0}": "Cancelled or interrupted attempts: {0}",
+  "JPEG quality checks passed: {0}/{1}": "JPEG quality checks passed: {0}/{1}",
+  "Capture rejection reason: {0} · {1}": "Capture rejection reason: {0} · {1}",
+  "Other quality rejection": "Other quality rejection",
+  "Capture time per timed animal: {0}s · animals: {1}": "Capture time per timed animal: {0}s · animals: {1}",
+  "No capture timing data": "No capture timing data",
+  "Burst frames: {0} seen · {1} checked · {2} reviewed · {3} selected": "Burst frames: {0} seen · {1} checked · {2} reviewed · {3} selected",
+  "{0} average absolute scale difference: {1} kg · pairs: {2}": "{0} average absolute scale difference: {1} kg · pairs: {2}",
+  "No paired scale and AR data": "No paired scale and AR data",
+  "Share report CSV": "Share report CSV",
+  "Share report PNG": "Share report PNG"
 }

@@ -17,6 +17,7 @@ import 'side_photos.dart';
 import 'local_registration.dart';
 import 'registration_views.dart';
 import 'field_guide.dart';
+import 'field_report_screen.dart';
 
 class FieldHome extends StatefulWidget {
   const FieldHome({
@@ -343,6 +344,15 @@ class _FieldHomeState extends State<FieldHome> {
                   ),
                   child: const FieldText(UiText('Background sync')),
                 ),
+              OutlinedButton(
+                onPressed: () => Navigator.of(page).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        FieldReportScreen(store: wf.store, environment: env),
+                  ),
+                ),
+                child: const FieldText(UiText('Field report')),
+              ),
               const FieldText(UiText('Advisory scan review')),
               OutlinedButton(
                 onPressed: () => Navigator.of(page).push<void>(

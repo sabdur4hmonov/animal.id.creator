@@ -8,6 +8,7 @@ import 'quality_control.dart';
 import 'advisory_scan.dart';
 import 'capture_environment.dart';
 import 'field_store.dart';
+import 'field_report.dart';
 import 'localization.dart';
 import 'species.dart';
 
@@ -94,13 +95,29 @@ class _MuzzleScanCameraState extends State<MuzzleScanCamera>
       busy = true;
       error = null;
     });
-    var completed = false;
+    final started = env.now();
+    final attempt = CaptureAttempt(
+      widget.workflow.store,
+      widget.species.species.name,
+      'photo',
+      started,
+    );
+    var recorded = false;
+    var outcome = 'failed';
+    var seen = 0, checked = 0, accepted = 0;
+    final reasons = <String, int>{};
+    Map<String, dynamic>? draft;
     try {
-      final when = env.now().toUtc(),
-          operator = widget.workflow.store.operatorId;
-      final photo = await current.takePicture(),
-          quality = await env.quality(photo, widget.species);
+      await attempt.begin();
+      recorded = true;
+      final operator = widget.workflow.store.operatorId;
+      final photo = await current.takePicture();
+      seen = 1;
+      final quality = await env.quality(photo, widget.species);
+      checked = 1;
       if (!quality.passed) {
+        outcome = 'qc_rejected';
+        addQualityReasons(reasons, quality.reasons);
         if (mounted) {
           setState(
             () => error = const UiText(
@@ -110,13 +127,14 @@ class _MuzzleScanCameraState extends State<MuzzleScanCamera>
         }
         return;
       }
+      accepted = 1;
       final gps = await env.gps(), signals = await env.deviceSignals();
-      final draft = await widget.workflow.stage(
+      draft = await widget.workflow.stage(
         photo.path,
         {
           'operator_id': operator,
           'species': widget.species.species.name,
-          'timestamp': when.toIso8601String(),
+          'timestamp': started.toUtc().toIso8601String(),
           'gps': gps?['gps'],
           'gps_evidence': gps?['gps_evidence'],
           'device_signals': signals,
@@ -129,23 +147,53 @@ class _MuzzleScanCameraState extends State<MuzzleScanCamera>
         view,
         widget.species.toJson(),
         profileId: widget.profileId,
+        provenance: {
+          'attempt_key': attempt.key,
+          'capture_mode': 'single_photo',
+        },
       );
       if (camera == current) {
         camera = null;
         await current.dispose();
       }
-      if (mounted) {
-        completed = true;
-        Navigator.pop(context, draft);
-      }
+      outcome = 'passed';
     } catch (e) {
       if (mounted) {
         setState(() => error = UiText('Capture failed: {0}', [userError(e)]));
       }
     } finally {
+      if (recorded) {
+        await _finishAttempt(
+          () => attempt.complete(
+            outcome,
+            reasons: reasons,
+            seen: seen,
+            analyzed: checked,
+            jpegChecked: checked,
+            acceptedFrames: accepted,
+            selected: draft == null ? 0 : 1,
+          ),
+        );
+      }
       if (mounted) {
         setState(() => busy = false);
-        if (!completed && active && camera == null) unawaited(_open());
+        if (outcome == 'passed' && draft != null) {
+          Navigator.pop(context, draft);
+        } else if (active && camera == null) {
+          unawaited(_open());
+        }
+      }
+    }
+  }
+
+  Future<void> _finishAttempt(Future<void> Function() persist) async {
+    try {
+      await persist();
+    } catch (error) {
+      if (mounted) {
+        setState(
+          () => this.error = UiText('Capture failed: {0}', [userError(error)]),
+        );
       }
     }
   }
@@ -158,12 +206,28 @@ class _MuzzleScanCameraState extends State<MuzzleScanCamera>
     final collector = BurstCollector(rules, widget.species.quality);
     final g = generation, failed = Completer<void>();
     Directory? scratch;
+    final attempt = CaptureAttempt(
+      widget.workflow.store,
+      widget.species.species.name,
+      'burst',
+      env.now(),
+    );
+    var recorded = false;
+    var outcome = 'failed';
+    var jpegChecked = 0,
+        acceptedFrames = 0,
+        reviewedFrames = 0,
+        selectedFrames = 0;
+    final jpegReasons = <String, int>{};
+    Map<String, dynamic>? first;
     setState(() {
       busy = true;
       error = null;
       streamQuality = null;
     });
     try {
+      await attempt.begin();
+      recorded = true;
       await stream.startFrames((frame) {
         if (!mounted || !active || g != generation) return;
         final before = collector.analyzed;
@@ -196,6 +260,7 @@ class _MuzzleScanCameraState extends State<MuzzleScanCamera>
         return;
       }
       if (collector.candidates.isEmpty) {
+        if (collector.analyzed > 0) outcome = 'qc_rejected';
         setState(
           () => error = const UiText(
             'No sharp frames. Improve light and try again.',
@@ -215,11 +280,16 @@ class _MuzzleScanCameraState extends State<MuzzleScanCamera>
           '${scratch.path}/${candidate.index}.jpg',
         ).writeAsBytes(bytes, flush: true);
         final quality = await env.quality(XFile(photo.path), widget.species);
+        jpegChecked++;
         if (quality.passed) {
           previews.add((candidate: candidate, photo: photo, quality: quality));
+          acceptedFrames++;
+        } else {
+          addQualityReasons(jpegReasons, quality.reasons);
         }
       }
       if (previews.isEmpty) {
+        outcome = 'qc_rejected';
         if (mounted) {
           setState(
             () => error = const UiText(
@@ -230,6 +300,7 @@ class _MuzzleScanCameraState extends State<MuzzleScanCamera>
         return;
       }
       if (!mounted || !active || g != generation) return;
+      reviewedFrames = previews.length;
       final selected = await Navigator.of(context).push<List<int>>(
         MaterialPageRoute(
           builder: (_) => BurstFrameReview(
@@ -245,12 +316,13 @@ class _MuzzleScanCameraState extends State<MuzzleScanCamera>
           !mounted ||
           !active ||
           g != generation) {
+        outcome = 'cancelled';
         return;
       }
+      selectedFrames = selected.length;
       final gps = await env.gps(), signals = await env.deviceSignals();
       if (!mounted || !active || g != generation) return;
       final group = randomFieldKey();
-      Map<String, dynamic>? first;
       for (final index in selected) {
         final item = previews[index], candidate = item.candidate;
         final draft = await widget.workflow.stage(
@@ -274,6 +346,7 @@ class _MuzzleScanCameraState extends State<MuzzleScanCamera>
           profileId: first == null ? widget.profileId : null,
           captureGroup: group,
           provenance: {
+            'attempt_key': attempt.key,
             'capture_mode': 'burst_best_frame',
             'frame_index': candidate.index,
             'frame_timestamp': candidate.frame.observedAt
@@ -292,7 +365,7 @@ class _MuzzleScanCameraState extends State<MuzzleScanCamera>
         );
         first ??= draft;
       }
-      if (mounted && first != null) Navigator.pop(context, first);
+      if (first != null) outcome = 'passed';
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -315,9 +388,31 @@ class _MuzzleScanCameraState extends State<MuzzleScanCamera>
           /* Temporary cache can be reclaimed by the OS. */
         }
       }
+      if (recorded) {
+        final reasons = <String, int>{...jpegReasons};
+        for (final item in collector.rejectionReasons.entries) {
+          addQualityReasons(reasons, [item.key], count: item.value);
+        }
+        await _finishAttempt(
+          () => attempt.complete(
+            outcome,
+            reasons: reasons,
+            seen: collector.seen,
+            analyzed: collector.analyzed,
+            jpegChecked: jpegChecked,
+            acceptedFrames: acceptedFrames,
+            reviewed: reviewedFrames,
+            selected: selectedFrames,
+          ),
+        );
+      }
       if (mounted) {
         setState(() => busy = false);
-        if (active && camera == null) unawaited(_open());
+        if (outcome == 'passed' && first != null) {
+          Navigator.pop(context, first);
+        } else if (active && camera == null) {
+          unawaited(_open());
+        }
       }
     }
   }

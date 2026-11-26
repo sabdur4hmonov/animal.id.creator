@@ -111,6 +111,21 @@ va asl JSONlar qoladi. Bu tashxis yoki dori tavsiyasi emas.
 
 ## Olti ko‘rinish va zaxira
 
+### Dala hisoboti
+
+1. **Vositalar → Dala hisoboti**ni oching va tashrif sanasini tanlang.
+   Tashrif surat olingan mahalliy kun bo‘yicha jamlanadi. Eski surat imkoni
+   boricha o‘z sessiyasida qoladi. Avval qayd qilinmagan urinishlar tiklanmaydi.
+2. Hisobotda saqlangan suratlar, ular bog‘langan mollar, kamera urinishlari,
+   sifatdan o‘tish va rad etish sabablari ko‘rinadi. Vaqt faqat bitta molga
+   aniq bog‘langan urinishlardan hisoblanadi. Bu surat olish va kadr tanlash
+   vaqti. Bir urinishda bir nechta kadr sifat bo‘yicha rad etilishi mumkin.
+3. Qayta skan natijasi uchun operator har bir yangi yoki oldingi molni
+   qo‘lda tasdiqlaydi. Tarozidan farq faqat yaroqli AR o‘lchoviga bog‘langan
+   tarozi qaydidan olinadi. Har ikkala formula alohida ko‘rsatiladi.
+4. Ulashish uchun **Hisobot CSVsini ulashish** yoki **Hisobot rasmini
+   ulashish**ni tanlang. NAMUNA ilovasi bu bo‘limda haqiqiy hisob bermaydi.
+
 ### Sotuv va egalik tarixi
 
 Profil → **Egalik tarixi → Sotildi / egasi o‘zgardi**. Yangi ega yorlig‘i va

@@ -522,5 +522,22 @@
   "Background sync has not run yet": "Фон синхронлаш ҳали ишламаган",
   "Background sync errors: {0}": "Фон синхронлаш хатолари: {0}",
   "Refresh sync status": "Синхронлаш ҳолатини янгилаш",
-  "A foreground or background upload is already running": "Юбориш ишлаяпти, бироз кутиб қайта урининг"
+  "A foreground or background upload is already running": "Юбориш ишлаяпти, бироз кутиб қайта урининг",
+  "Field report": "Дала ҳисоботи",
+  "Visit date": "Ташриф санаси",
+  "No field report data": "Дала ҳисоботи учун маълумот йўқ",
+  "Animals with saved photos: {0} · photos: {1}": "Расмли моллар: {0} · суратлар: {1}",
+  "Recorded capture attempts: {0} · unfinished: {1}": "Қайд этилган уринишлар: {0} · тугалланмаган: {1}",
+  "Attempts with a quality pass: {0} · rejected by quality: {1}": "Сифатдан ўтган уринишлар: {0} · рад этилган: {1}",
+  "Cancelled or interrupted attempts: {0}": "Бекор қилинган ёки узилган уринишлар: {0}",
+  "JPEG quality checks passed: {0}/{1}": "Сифатдан ўтган JPEG: {0}/{1}",
+  "Capture rejection reason: {0} · {1}": "Рад этиш сабаби: {0} · {1}",
+  "Other quality rejection": "Сифат бўйича бошқа сабаб",
+  "Capture time per timed animal: {0}s · animals: {1}": "Бир молга ўртача сурат олиш вақти: {0} сония · моллар: {1}",
+  "No capture timing data": "Сурат олиш вақти қайд этилмаган",
+  "Burst frames: {0} seen · {1} checked · {2} reviewed · {3} selected": "Кадрлар: {0} олинди · {1} текширилди · {2} кўрсатилди · {3} танланди",
+  "{0} average absolute scale difference: {1} kg · pairs: {2}": "{0} тарозидан ўртача мутлақ фарқи: {1} кг · жуфтлик: {2}",
+  "No paired scale and AR data": "Тарози ва AR жуфтлиги йўқ",
+  "Share report CSV": "Ҳисобот CSVсини улашиш",
+  "Share report PNG": "Ҳисобот расмини улашиш"
 }
