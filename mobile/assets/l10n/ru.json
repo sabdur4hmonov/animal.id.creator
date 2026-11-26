@@ -539,5 +539,11 @@
   "{0} average absolute scale difference: {1} kg · pairs: {2}": "{0}, средняя абсолютная разница с весами: {1} кг · пар: {2}",
   "No paired scale and AR data": "Парных данных весов и AR нет",
   "Share report CSV": "Поделиться отчётом CSV",
-  "Share report PNG": "Поделиться отчётом PNG"
+  "Share report PNG": "Поделиться отчётом PNG",
+  "Privacy policy": "Политика конфиденциальности",
+  "Privacy policy could not load": "Не удалось открыть политику конфиденциальности",
+  "Privacy acknowledgement could not be saved": "Не удалось сохранить согласие",
+  "I agree to process records for this pilot": "Согласен на обработку записей для пилота",
+  "Owner consent obtained": "Согласие владельца получено",
+  "Confirm the owner has given consent": "Подтвердите получение согласия владельца"
 }

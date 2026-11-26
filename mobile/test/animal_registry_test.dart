@@ -197,6 +197,7 @@ void main() {
       await tapVisible(tester, 'Register new animal');
       await tester.enterText(field('Owner reference'), 'OWNER-1');
       await tester.enterText(field('Owner name'), 'Synthetic Farmer');
+      await tapVisible(tester, 'Owner consent obtained');
       await tapVisible(tester, 'Issue unique ID');
       expect(find.text('Your permanent animal ID'), findsOneWidget);
       expect(api.requests.length, 1);
@@ -237,6 +238,10 @@ void main() {
         field('Reason / report notes'),
         'Owner transfer report',
       );
+      await tapVisible(tester, 'Confirm owner change');
+      expect(find.text('Confirm the owner has given consent'), findsOneWidget);
+      expect(api.requests, isEmpty);
+      await tapVisible(tester, 'Owner consent obtained');
       await tapVisible(tester, 'Confirm owner change');
       expect(api.animal['owner']['owner_id'], 'OWNER-2');
       await tapVisible(tester, 'Record slaughter');

@@ -539,5 +539,11 @@
   "{0} average absolute scale difference: {1} kg · pairs: {2}": "{0} тарозидан ўртача мутлақ фарқи: {1} кг · жуфтлик: {2}",
   "No paired scale and AR data": "Тарози ва AR жуфтлиги йўқ",
   "Share report CSV": "Ҳисобот CSVсини улашиш",
-  "Share report PNG": "Ҳисобот расмини улашиш"
+  "Share report PNG": "Ҳисобот расмини улашиш",
+  "Privacy policy": "Махфийлик сиёсати",
+  "Privacy policy could not load": "Махфийлик сиёсати очилмади",
+  "Privacy acknowledgement could not be saved": "Розилик қайди сақланмади",
+  "I agree to process records for this pilot": "Пилот учун ёзувларни қайта ишлашга розиман",
+  "Owner consent obtained": "Эгасининг розилиги олинди",
+  "Confirm the owner has given consent": "Эгаси розилик берганини тасдиқланг"
 }

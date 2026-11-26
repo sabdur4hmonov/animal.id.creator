@@ -10,6 +10,7 @@ import 'app_mode.dart';
 import 'demo_home.dart';
 import 'background_sync.dart';
 import 'sync_gate.dart';
+import 'privacy_policy.dart';
 
 @pragma('vm:entry-point')
 Future<void> chorvamBackgroundUpload() async {
@@ -17,6 +18,10 @@ Future<void> chorvamBackgroundUpload() async {
   CaptureEnvironment? environment;
   var result = const BackgroundSyncResult(1, true);
   try {
+    if (!await PrivacyConsentStore().accepted()) {
+      result = const BackgroundSyncResult(0, false);
+      return;
+    }
     final native = CaptureEnvironment.native();
     environment = native;
     result = await withWorkerLease(
@@ -66,7 +71,13 @@ Future<void> main() async {
     // Fail closed: never open a production workflow when native mode is unknown.
     modeFailed = true;
   }
-  runApp(BioLivestockApp(language: language, modeFailed: modeFailed));
+  runApp(
+    BioLivestockApp(
+      language: language,
+      modeFailed: modeFailed,
+      consent: runtimeMode.demo || modeFailed ? null : PrivacyConsentStore(),
+    ),
+  );
 }
 
 class BioLivestockApp extends StatefulWidget {
@@ -75,16 +86,19 @@ class BioLivestockApp extends StatefulWidget {
     this.language,
     this.environment,
     this.modeFailed = false,
+    this.consent,
   });
   final LanguageController? language;
   final CaptureEnvironment? environment;
   final bool modeFailed;
+  final PrivacyConsentStore? consent;
   @override
   State<BioLivestockApp> createState() => _BioLivestockAppState();
 }
 
 class _BioLivestockAppState extends State<BioLivestockApp> {
   late final language = widget.language ?? LanguageController();
+
   @override
   void dispose() {
     if (widget.language == null) language.dispose();
@@ -127,19 +141,23 @@ class _BioLivestockAppState extends State<BioLivestockApp> {
               )
             : runtimeMode.demo
             ? const DemoHome()
-            : widget.environment == null
-            ? Builder(
-                builder: (context) => FieldHome(
-                  environment: CaptureEnvironment.native(
-                    backupShareText: () => FieldLocalizations.of(context).resolve(
-                      const UiText(
-                        'Chorvam phone backup — save a copy outside this app.',
-                      ),
-                    ),
-                  ),
-                ),
-              )
-            : CaptureScreen(environment: widget.environment),
+            : PrivacyGate(
+                store: widget.consent,
+                child: widget.environment == null
+                    ? Builder(
+                        builder: (context) => FieldHome(
+                          environment: CaptureEnvironment.native(
+                            backupShareText: () =>
+                                FieldLocalizations.of(context).resolve(
+                                  const UiText(
+                                    'Chorvam phone backup — save a copy outside this app.',
+                                  ),
+                                ),
+                          ),
+                        ),
+                      )
+                    : CaptureScreen(environment: widget.environment),
+              ),
       ),
     ),
   );

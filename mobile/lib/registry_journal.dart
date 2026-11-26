@@ -7,6 +7,7 @@ import 'api_client.dart';
 import 'animal_id.dart';
 import 'capture_journal.dart';
 import 'species.dart';
+import 'privacy_policy.dart';
 
 const registryRoot = '/api/v1/registry/animals';
 final _requestName = RegExp(r'^registry-([a-f0-9]{32})\.json$');
@@ -30,13 +31,15 @@ Object? _ordered(Object? value) {
 class RegistryRequest {
   final String key, backend, operatorId, path;
   final Map<String, dynamic> body;
+  final Map<String, dynamic>? ownerConsent;
   const RegistryRequest(
     this.key,
     this.backend,
     this.operatorId,
     this.path,
-    this.body,
-  );
+    this.body, {
+    this.ownerConsent,
+  });
   factory RegistryRequest.decode(Map value, String key) {
     if (value['version'] != 1 ||
         value['key'] != key ||
@@ -138,12 +141,17 @@ class RegistryRequest {
         throw const FormatException('Invalid owner');
       }
     }
+    final consent = decodeOwnerConsent(value['owner_consent']);
+    if (consent != null && body['owner'] == null) {
+      throw const FormatException('Owner consent requires an owner body');
+    }
     return RegistryRequest(
       key,
       value['backend'],
       value['operator_id'],
       path,
       immutableJournal(body) as Map<String, dynamic>,
+      ownerConsent: consent,
     );
   }
   Map<String, dynamic> toJson() => {
@@ -153,6 +161,7 @@ class RegistryRequest {
     'operator_id': operatorId,
     'path': path,
     'body': body,
+    'owner_consent': ?ownerConsent,
   };
 }
 
@@ -310,13 +319,15 @@ class RegistryJournal {
   Future<Map<String, dynamic>> submit(
     String path,
     Map<String, dynamic> body,
-    ApiClient api,
-  ) => withSyncGate(() => _submit(path, body, api));
+    ApiClient api, {
+    Map<String, dynamic>? ownerConsent,
+  }) => withSyncGate(() => _submit(path, body, api, ownerConsent));
 
   Future<Map<String, dynamic>> _submit(
     String path,
     Map<String, dynamic> body,
     ApiClient api,
+    Map<String, dynamic>? ownerConsent,
   ) async {
     final lock = await _acquire();
     try {
@@ -348,7 +359,14 @@ class RegistryJournal {
           (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
         ).join();
         request = RegistryRequest.decode(
-          RegistryRequest(key, backend, operatorId, path, body).toJson(),
+          RegistryRequest(
+            key,
+            backend,
+            operatorId,
+            path,
+            body,
+            ownerConsent: ownerConsent,
+          ).toJson(),
           key,
         );
         await _write('registry-$key.json', request.toJson());

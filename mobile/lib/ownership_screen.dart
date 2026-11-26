@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'field_store.dart';
 import 'local_registration.dart';
 import 'localization.dart';
+import 'privacy_policy.dart';
 import 'ownership_records.dart';
 
 class OwnershipScreen extends StatefulWidget {
@@ -56,6 +57,7 @@ class _OwnershipScreenState extends State<OwnershipScreen> {
     };
     UiText? formError;
     var saving = false;
+    var confirmed = false;
     final accepted = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -91,6 +93,12 @@ class _OwnershipScreenState extends State<OwnershipScreen> {
                       labelText: UiText(field.$2).resolve(dialog),
                     ),
                   ),
+                OwnerConsentCheck(
+                  value: confirmed,
+                  onChanged: saving
+                      ? null
+                      : (value) => refresh(() => confirmed = value),
+                ),
                 if (formError != null) FieldText(formError!),
               ],
             ),
@@ -103,6 +111,10 @@ class _OwnershipScreenState extends State<OwnershipScreen> {
             FilledButton(
               onPressed: () async {
                 if (saving) return;
+                if (!confirmed) {
+                  refresh(() => formError = missingOwnerConsent);
+                  return;
+                }
                 refresh(() => saving = true);
                 try {
                   await records.add(
@@ -112,6 +124,7 @@ class _OwnershipScreenState extends State<OwnershipScreen> {
                     values['date']!.trim(),
                     values['price']!,
                     values['notes']!,
+                    ownerConsent: ownerConsentHere(dialog),
                   );
                   if (dialog.mounted) Navigator.pop(dialog, true);
                 } catch (e) {

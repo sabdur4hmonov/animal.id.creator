@@ -5,6 +5,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = [
+    ('Privacy policy', 'Maxfiylik siyosati', 'Махфийлик сиёсати', 'Политика конфиденциальности'),
+    ('Privacy policy could not load', 'Maxfiylik siyosati ochilmadi', 'Махфийлик сиёсати очилмади', 'Не удалось открыть политику конфиденциальности'),
+    ('Privacy acknowledgement could not be saved', 'Rozilik qaydi saqlanmadi', 'Розилик қайди сақланмади', 'Не удалось сохранить согласие'),
+    ('I agree to process records for this pilot', 'Pilot uchun yozuvlarni qayta ishlashga roziman', 'Пилот учун ёзувларни қайта ишлашга розиман', 'Согласен на обработку записей для пилота'),
+    ('Owner consent obtained', 'Egasining roziligi olindi', 'Эгасининг розилиги олинди', 'Согласие владельца получено'),
+    ('Confirm the owner has given consent', 'Egasi rozilik berganini tasdiqlang', 'Эгаси розилик берганини тасдиқланг', 'Подтвердите получение согласия владельца'),
     ('Field report', 'Dala hisoboti', 'Дала ҳисоботи', 'Полевой отчёт'),
     ('Visit date', 'Tashrif sanasi', 'Ташриф санаси', 'Дата выезда'),
     ('No field report data', 'Dala hisoboti uchun ma’lumot yo‘q', 'Дала ҳисоботи учун маълумот йўқ', 'Данных для полевого отчёта нет'),

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="{{ lang }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ translation.title }}</title>
+<style>
+body{margin:0;background:#f6f5ee;color:#173d2b;font:17px/1.55 system-ui,sans-serif}
+main{max-width:48rem;margin:auto;padding:clamp(1rem,4vw,3rem)}nav{display:flex;gap:1rem;flex-wrap:wrap}
+h1,h2,p{overflow-wrap:anywhere}a{color:#144e33}h2{margin-bottom:.3em}
+</style></head><body><main>
+<nav><a href="?lang=uz_Latn">O‘zbekcha</a><a href="?lang=uz_Cyrl">Ўзбекча</a><a href="?lang=ru">Русский</a><a href="?lang=en">English</a></nav>
+<h1>{{ translation.title }}</h1><p>{{ policy.version }} · {{ policy.effective }}</p>
+{% for title, body in translation.sections %}<section><h2>{{ title }}</h2><p>{{ body }}</p></section>{% endfor %}
+<p><a href="{{ policy.source_url }}">LexUZ · O‘RQ-547</a></p>
+</main></body></html>

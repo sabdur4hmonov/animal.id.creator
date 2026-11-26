@@ -9,6 +9,7 @@ COPY backend/ .
 COPY species_configs/ /srv/species_configs/
 COPY business_configs/ /srv/business_configs/
 COPY security_configs/ /srv/security_configs/
+COPY privacy_policy/ /srv/privacy_policy/
 COPY tools/ /srv/tools/
 ENV SPECIES_CONFIG_DIR=/srv/species_configs MODEL_ROOT=/srv STORAGE_ROOT=/srv/data
 EXPOSE 8000

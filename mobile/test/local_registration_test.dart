@@ -309,6 +309,13 @@ void main() {
       await tester.enterText(find.byType(TextField).at(0), 'FARM-SYNTHETIC');
       await tester.enterText(find.byType(TextField).at(1), 'Synthetic owner');
       await tester.tap(find.text('Register and upload muzzle photos'));
+      await tester.pump();
+      expect(find.text('Confirm the owner has given consent'), findsOneWidget);
+      expect(api.requests, isEmpty);
+      await tester.ensureVisible(find.byType(CheckboxListTile));
+      await tester.tap(find.byType(CheckboxListTile));
+      await tester.pump();
+      await tester.tap(find.text('Register and upload muzzle photos'));
       await waitFor(
         find.byWidgetPredicate(
           (w) =>
@@ -316,6 +323,11 @@ void main() {
         ),
       );
       expect(api.responses, hasLength(1));
+      final saved = await tester.runAsync(
+        () => service.intent(animal['label']),
+      );
+      expect(saved?['owner_consent']['owner_consent_obtained'], isTrue);
+      expect(saved?['body'], isNot(contains('owner_consent')));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       await tester.pump();

@@ -7,6 +7,7 @@ import 'animal_id.dart';
 import 'app_design.dart';
 import 'capture_environment.dart';
 import 'registry_journal.dart';
+import 'privacy_policy.dart';
 import 'species.dart';
 
 const _numberStyle = TextStyle(
@@ -50,7 +51,7 @@ Future<Map<String, dynamic>?> issueAnimalDialog(
     text: pending?.body['owner']?['name'] as String?,
   );
   final form = GlobalKey<FormState>();
-  var busy = false;
+  var busy = false, confirmed = false;
   Object? error;
   Future<void> useId(BuildContext context, Map<String, dynamic> item) async {
     final current = Map<String, dynamic>.from(
@@ -143,6 +144,13 @@ Future<Map<String, dynamic>?> issueAnimalDialog(
                               : null,
                         ),
                       ],
+                      if (pending == null && assigned == null)
+                        OwnerConsentCheck(
+                          value: confirmed,
+                          onChanged: busy
+                              ? null
+                              : (value) => refresh(() => confirmed = value),
+                        ),
                       if (previous.isNotEmpty &&
                           pending == null &&
                           assigned == null) ...[
@@ -202,6 +210,10 @@ Future<Map<String, dynamic>?> issueAnimalDialog(
                             !form.currentState!.validate()) {
                           return;
                         }
+                        if (assigned == null && pending == null && !confirmed) {
+                          refresh(() => error = missingOwnerConsent);
+                          return;
+                        }
                         refresh(() {
                           busy = true;
                           error = null;
@@ -223,6 +235,9 @@ Future<Map<String, dynamic>?> issueAnimalDialog(
                               registryRoot,
                               body,
                               api,
+                              ownerConsent: pending == null
+                                  ? ownerConsentHere(context)
+                                  : null,
                             );
                             if (context.mounted) {
                               refresh(() {
@@ -503,7 +518,7 @@ class _AnimalRegistryState extends State<AnimalRegistryScreen> {
       text: waiting?.body['capture_id'] as String?,
     );
     final form = GlobalKey<FormState>();
-    var saving = false;
+    var saving = false, confirmed = false;
     var rejected = false;
     Object? error;
     try {
@@ -580,6 +595,13 @@ class _AnimalRegistryState extends State<AnimalRegistryScreen> {
                                 : null,
                           ),
                         ],
+                        if (kind == 'owner' && waiting == null)
+                          OwnerConsentCheck(
+                            value: confirmed,
+                            onChanged: saving
+                                ? null
+                                : (value) => refresh(() => confirmed = value),
+                          ),
                         if (kind == 'slaughtered') ...[
                           TextFormField(
                             controller: facility,
@@ -657,6 +679,15 @@ class _AnimalRegistryState extends State<AnimalRegistryScreen> {
                       ? null
                       : () async {
                           if (!form.currentState!.validate()) return;
+                          if (kind == 'owner' &&
+                              waiting == null &&
+                              !confirmed) {
+                            refresh(() => error = missingOwnerConsent);
+                            return;
+                          }
+                          final consent = kind == 'owner' && waiting == null
+                              ? ownerConsentHere(context)
+                              : null;
                           refresh(() {
                             saving = true;
                             error = null;
@@ -695,6 +726,7 @@ class _AnimalRegistryState extends State<AnimalRegistryScreen> {
                               path,
                               body,
                               widget.environment.api,
+                              ownerConsent: consent,
                             );
                             if (context.mounted) Navigator.pop(context, true);
                           } catch (value) {

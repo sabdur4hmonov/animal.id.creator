@@ -30,5 +30,6 @@ flutter:
   assets:
     - assets/l10n/
     - assets/configs/
+    - assets/privacy/pilot-v1.json
     - assets/licenses/opencv-4.13.0.txt
 

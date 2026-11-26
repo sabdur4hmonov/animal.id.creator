@@ -4,6 +4,7 @@ import 'ar_records.dart';
 import 'field_store.dart';
 import 'local_registration.dart';
 import 'registry_journal.dart';
+import 'privacy_policy.dart';
 
 /// Ownership is an operator report, not a purchase contract or verified title.
 class OwnershipRecords {
@@ -54,8 +55,12 @@ class OwnershipRecords {
     String name,
     String date,
     String price,
-    String notes,
-  ) => _exclusive(label, () => _add(label, ownerId, name, date, price, notes));
+    String notes, {
+    Map<String, dynamic>? ownerConsent,
+  }) => _exclusive(
+    label,
+    () => _add(label, ownerId, name, date, price, notes, ownerConsent),
+  );
 
   Future<Map<String, dynamic>> _add(
     String label,
@@ -64,6 +69,7 @@ class OwnershipRecords {
     String date,
     String price,
     String notes,
+    Map<String, dynamic>? ownerConsent,
   ) async {
     final rules = config['ownership_history'] as Map;
     fieldDate(date, DateTime.now());
@@ -100,6 +106,7 @@ class OwnershipRecords {
       'label': label,
       'species': config['species'],
       'owner': {'owner_id': ownerId.trim(), 'name': name.trim()},
+      'owner_consent': ?decodeOwnerConsent(ownerConsent),
       'event_date': date,
       'price_uzs': amount,
       'currency': 'UZS',

@@ -286,6 +286,9 @@ void main() {
         find.widgetWithText(TextFormField, 'Owner name'),
         'Synthetic Farmer',
       );
+      await tester.ensureVisible(find.byType(CheckboxListTile));
+      await tester.tap(find.byType(CheckboxListTile));
+      await tester.pump();
       await tester.tap(find.text('Issue unique ID'));
       await waitFor(tester, find.text('Your permanent animal ID'));
       await tester.tap(find.text('Use this ID'));

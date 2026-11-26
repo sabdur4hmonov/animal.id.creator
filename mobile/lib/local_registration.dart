@@ -9,6 +9,7 @@ import 'field_store.dart';
 import 'local_profiles.dart';
 import 'offline_queue.dart';
 import 'registry_journal.dart';
+import 'privacy_policy.dart';
 
 String _stableKey(Map value) => configDigest(value).substring(0, 32);
 
@@ -126,11 +127,15 @@ class LocalRegistration {
   Future<Map<String, dynamic>> register(
     String label, {
     Map<String, dynamic>? owner,
-  }) => _exclusive(() => _register(label, owner: owner));
+    Map<String, dynamic>? ownerConsent,
+  }) => _exclusive(
+    () => _register(label, owner: owner, ownerConsent: ownerConsent),
+  );
 
   Future<Map<String, dynamic>> _register(
     String label, {
     Map<String, dynamic>? owner,
+    Map<String, dynamic>? ownerConsent,
   }) async {
     _ready();
     await catalog.refresh();
@@ -173,6 +178,7 @@ class LocalRegistration {
         ..._scope(animal),
         'request_key': request.key,
         'body': request.body,
+        'owner_consent': ?decodeOwnerConsent(ownerConsent),
       });
     }
     _checkScope(saved);

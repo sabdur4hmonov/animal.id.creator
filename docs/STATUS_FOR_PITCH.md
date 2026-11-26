@@ -1,7 +1,7 @@
 # Chorvam — taqdimot uchun haqiqiy holat
 
-Kod ko‘rib chiqilgan sana **2026-11-26**. Dala hisoboti bosqichida 221 Flutter
-va 261 backend testi o‘tdi. Analyzer va Ruff xato topmadi. Ikkala APK xeshi va
+Kod ko‘rib chiqilgan sana **2026-11-27**. Maxfiylik bosqichida 228 Flutter
+va 262 backend testi o‘tdi. Analyzer va Ruff xato topmadi. APK xeshi va
 ichidagi konfiguratsiyalar tekshirildi. Deck Sardorbek bergan
 “Chorvam — har bir molga raqamli pasport” (15 sahifa). Shaxsiy kontaktlar
 bu hujjatga ko‘chirilmagan. PDF o‘zgartirilmagan.
@@ -34,6 +34,7 @@ repo ichidagi fayllar; test rasmlari va server yozuvlari sintetik.
 | Qo‘y va echki | **Rejada:** sheep enum/config tayyor, disabled. Qo‘y dataset/modeli va dala kalibratsiyasi kerak; echki hozirgi enumda ham yo‘q. | `species_configs/sheep.yaml`, `business_configs/sheep.yaml`; generic species konfiguratsiya testlari |
 | To‘rt til, yo‘riqnoma va namoyish | **Hozir:** uz-Latn/uz-Cyrl/RU/EN; 4 qadamli guide, alohida `.demo` NAMUNA, 6 original chizma; demo upload yo‘q. Bu farm accuracy dalili emas. | `mobile/lib/field_guide.dart`, `demo_home.dart`, `app_mode.dart`; `mobile/test/field_guide_test.dart`, `demo_mode_test.dart`; APK manifest/network permission tekshiruvi |
 | Dala sinovi hisoboti | **Hozir:** sanaga qarab saqlangan suratlar, urinishlar, sifat sabablari, kadrlar, tasdiqlangan qayta skanlar va bog‘langan tarozi farqlari. CSV va PNG eksporti sintetik qaydda tekshirildi. NAMUNA bo‘sh hisobot ko‘rsatadi. Dala natijalari uchun pilot qaydlari kerak. | `mobile/lib/field_report.dart`, `field_report_screen.dart`; `mobile/test/field_report_test.dart` |
+| Maxfiylik va rozilik | **Hozir:** ilova, hujjat va panelda to‘rt tildagi siyosat. Operator tasdig‘i birinchi ishga tushishda saqlanadi. Yangi ega qaydi uchun rozilik tasdig‘i talab qilinadi va dalil mahalliy jurnalda saqlanadi. Haqiqiy pilot uchun mas’ul aloqa va saqlash muddati tasdiqlanishi kerak. | `docs/PRIVACY_POLICY.md`; `mobile/lib/privacy_policy.dart`; `mobile/test/privacy_policy_test.dart`; `backend/tests/test_privacy_policy.py` |
 | Pilot server, zaxira va monitoring | **Hozir (tayyorlash):** HTTPS Compose, file secrets, restore tekshiruvi, log aylanishi, monitor va UZ runbook. Lokal ajratilgan Docker/TLS/PostgreSQL tekshirildi. **Rejada:** haqiqiy server/domen, off-site saqlash va production yuklama sinovi. | `backend/docker-compose.prod.yml`; `tools/pilot_backup.py`, `pilot_monitor.py`, `verify_pilot_deployment.py`; `backend/tests/test_pilot_deployment.py`; `docs/DEPLOY_RUNBOOK.md` |
 
 ## Deckda ishlatish mumkin bo‘lgan qisqa gap

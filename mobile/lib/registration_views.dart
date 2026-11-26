@@ -3,6 +3,7 @@ import 'local_profiles.dart';
 import 'local_registration.dart';
 import 'localization.dart';
 import 'registry_journal.dart';
+import 'privacy_policy.dart';
 
 UiText _registrationError(Object e) {
   final message = e is StateError ? e.message : null;
@@ -18,10 +19,20 @@ UiText _registrationError(Object e) {
       : userError(e);
 }
 
-Future<Map<String, dynamic>?> _ownerDialog(BuildContext context) async {
-  var id = '', name = '';
+typedef _ApprovedOwner = ({
+  Map<String, dynamic> owner,
+  Map<String, dynamic> consent,
+});
+
+Future<_ApprovedOwner?> _ownerDialog(
+  BuildContext context,
+  Object? existing,
+) async {
+  var id = existing is Map ? (existing['owner_id'] as String? ?? '') : '';
+  var name = existing is Map ? (existing['name'] as String? ?? '') : '';
+  var confirmed = false;
   UiText? error;
-  return showDialog<Map<String, dynamic>>(
+  return showDialog<_ApprovedOwner>(
     context: context,
     builder: (dialog) => StatefulBuilder(
       builder: (dialog, refresh) => AlertDialog(
@@ -35,7 +46,8 @@ Future<Map<String, dynamic>?> _ownerDialog(BuildContext context) async {
                   'Use a farm reference, not a passport number. Owner details are sent to the configured server.',
                 ),
               ),
-              TextField(
+              TextFormField(
+                initialValue: id,
                 maxLength: 64,
                 onChanged: (v) => id = v.trim(),
                 decoration: InputDecoration(
@@ -44,12 +56,17 @@ Future<Map<String, dynamic>?> _ownerDialog(BuildContext context) async {
                   ).resolve(dialog),
                 ),
               ),
-              TextField(
+              TextFormField(
+                initialValue: name,
                 maxLength: 120,
                 onChanged: (v) => name = v.trim(),
                 decoration: InputDecoration(
                   labelText: const UiText('Owner name').resolve(dialog),
                 ),
+              ),
+              OwnerConsentCheck(
+                value: confirmed,
+                onChanged: (value) => refresh(() => confirmed = value),
               ),
               if (error != null) FieldText(error!),
             ],
@@ -72,10 +89,14 @@ Future<Map<String, dynamic>?> _ownerDialog(BuildContext context) async {
                 );
                 return;
               }
-              Navigator.pop(dialog, <String, dynamic>{
-                'owner_id': id,
-                'name': name,
-              });
+              if (!confirmed) {
+                refresh(() => error = missingOwnerConsent);
+                return;
+              }
+              Navigator.pop(dialog, (
+                owner: <String, dynamic>{'owner_id': id, 'name': name},
+                consent: ownerConsentHere(dialog),
+              ));
             },
             child: const FieldText(UiText('Register and upload muzzle photos')),
           ),
@@ -90,17 +111,18 @@ Future<bool> registerLocalAnimal(
   LocalRegistration service,
   LocalProfile profile,
 ) async {
-  Map<String, dynamic>? owner;
+  _ApprovedOwner? approved;
   if (await service.mapping(profile.id) == null &&
       await service.intent(profile.id) == null) {
     if (!context.mounted) return false;
-    final existing = profile.animal['owner'];
-    owner = existing is Map
-        ? Map<String, dynamic>.from(existing)
-        : await _ownerDialog(context);
-    if (owner == null) return false;
+    approved = await _ownerDialog(context, profile.animal['owner']);
+    if (approved == null) return false;
   }
-  await service.register(profile.id, owner: owner);
+  await service.register(
+    profile.id,
+    owner: approved?.owner,
+    ownerConsent: approved?.consent,
+  );
   await service.uploadPhotos(profile.id);
   return true;
 }

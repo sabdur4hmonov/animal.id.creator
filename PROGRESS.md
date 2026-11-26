@@ -1,6 +1,6 @@
 # Chorvam — persistent project memory
 
-Updated **2026-11-26, Asia/Tashkent**. Root: `D:\Coding projects\moliddetector`.
+Updated **2026-11-27, Asia/Tashkent**. Root: `D:\Coding projects\moliddetector`.
 At every new session read this file and `docs/OFFLINE_FIELD_GUIDE.md`, inspect live
 Git, and update this file before stopping/context exhaustion. Past contradictory
 snapshots are preserved in `docs/history/PROGRESS_THROUGH_2026-11-12.md`.
@@ -138,13 +138,40 @@ Physical camera, share sheet and real field metrics remain unverified.
 | `chorvam-field-report-prod-20261126/app-prod-release.apk` | `edbb9ee7c367ae998471be0df5f54d57ba672c7b4ebe57a2025af4f90c20acf3` |
 | `chorvam-field-report-demo-20261126/app-demo-release.apk` | `96253cf87ffd55390dca5275475d005c65e105885b5e9420f9fb175726374928` |
 
-**Item 6 staged as an isolated candidate.** Four public policy routes and
+Commit `094c24a` passed the public-repo audit and fast-forward push. The
+live ahead/behind after publication was `0  0`.
+
+**Item 6 implemented and release-verified.** Four public policy routes and
 login link worked in the dedicated Docker loopback stack. Privacy app tests
 passed storage append-only/reopen and four languages at 320×720/200%.
 Existing owner forms passed focused updates on the same isolated candidate.
-Next integrate the candidate on main and verify the final source and releases.
-Items 7–8 are prepared as ignored scripts under `data/dev`. The final detector
-fix passed the network-disabled CPU container smoke. No phone or adb.
+Startup consent now gates the normal Android collection UI and headless sync.
+Fresh legacy and offline owner details require direct attestation. Proof is
+kept in the local immutable journal outside the server request body, and old
+frozen requests retain their old scope. The startup regression caught a
+`setState` callback returning a Future. The gate now updates state in a void
+callback after the receipt is durable. Final focused consent tests pass (7),
+including fresh/reopened gate, four locales and append-only evidence. Full
+228 Flutter and 262 pytest pass, analyzer and Ruff clean. Both APKs retain
+their package IDs and signer. The four locale catalogs, YAML bundles and
+policy asset match source bytes. Docker public route evidence
+`data/dev/privacy-stage6-route.log`, release logs `data/dev/privacy-*`.
+Phone behavior remains unverified.
+
+| Stage 6 APK (under ignored data/artifacts) | SHA-256 |
+|---|---|
+| `chorvam-privacy-prod-20261126/app-prod-release.apk` | `80eba825e46b7692884be47532143b5f5801ca689b879e9681b28caf3e635baa` |
+| `chorvam-privacy-demo-20261126/app-demo-release.apk` | `76b28813df415dba4bac9db598b64f41aed21f59701ae881c01b49a08fdc5e70` |
+
+Item 7 uses the exact prospective snapshot in
+`data/dev/release-stage7-source-20261127`. The version guard rejects a
+repeated code before Gradle. 228 Flutter and 262 pytest pass, analyzer and
+Ruff clean. Next build both 0.2.0+2 APKs and publish the release milestone.
+Item 8 uses `data/dev/audit-stage8-source-20261126`
+and `data/dev/audit-stage8-mobile-20261127`. Exact backend snapshot passed
+264 tests, Ruff and a network-disabled CPU detector smoke. Mobile analyzer
+and the network-guard fixture passed. The fixture changes the network after
+the health response and checks that no JPEG request is made. No phone or adb.
 
 ## Completed backlog
 

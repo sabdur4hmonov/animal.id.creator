@@ -14,6 +14,13 @@ operatori, yozuvlari va sozlamalari alohida; NAMUNA bazani ko‘chirmaydi.
 
 ### Birinchi ochilish yo‘riqnomasi
 
+Birinchi ochilishda **Maxfiylik siyosati**ni o‘qing va pilot uchun yozuvlarni
+qayta ishlashga rozilikni tasdiqlang. Shundan keyin yig‘ish ochiladi. Siyosatni
+**Vositalar → Maxfiylik siyosati**dan istalgan vaqtda qayta o‘qish mumkin.
+Yangi ega ma’lumoti yoki egasi o‘zgargani kiritilganda avval egadan ruxsat
+oling va **Egasining roziligi olindi**ni belgilang. Mavjud yuborish qayta
+urinishda avvalgi qaydni ishlatadi.
+
 Birinchi ochilishda to‘rt qisqa sahifa chiqadi: tumshuqdan tiniq kadrlar olish,
 molni o‘zingiz tasdiqlash, chap/o‘ng yon suratlar, alohida ZIP zaxira.
 **Keyingi sahifa** bilan o‘ting, oxirida **Yig‘ishni boshlash**ni bosing.

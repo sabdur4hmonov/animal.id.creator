@@ -539,5 +539,11 @@
   "{0} average absolute scale difference: {1} kg · pairs: {2}": "{0} average absolute scale difference: {1} kg · pairs: {2}",
   "No paired scale and AR data": "No paired scale and AR data",
   "Share report CSV": "Share report CSV",
-  "Share report PNG": "Share report PNG"
+  "Share report PNG": "Share report PNG",
+  "Privacy policy": "Privacy policy",
+  "Privacy policy could not load": "Privacy policy could not load",
+  "Privacy acknowledgement could not be saved": "Privacy acknowledgement could not be saved",
+  "I agree to process records for this pilot": "I agree to process records for this pilot",
+  "Owner consent obtained": "Owner consent obtained",
+  "Confirm the owner has given consent": "Confirm the owner has given consent"
 }

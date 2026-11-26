@@ -18,6 +18,7 @@ import 'local_registration.dart';
 import 'registration_views.dart';
 import 'field_guide.dart';
 import 'field_report_screen.dart';
+import 'privacy_policy.dart';
 
 class FieldHome extends StatefulWidget {
   const FieldHome({
@@ -352,6 +353,14 @@ class _FieldHomeState extends State<FieldHome> {
                   ),
                 ),
                 child: const FieldText(UiText('Field report')),
+              ),
+              OutlinedButton(
+                onPressed: () => Navigator.of(page).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => const PrivacyPolicyScreen(),
+                  ),
+                ),
+                child: const FieldText(UiText('Privacy policy')),
               ),
               const FieldText(UiText('Advisory scan review')),
               OutlinedButton(

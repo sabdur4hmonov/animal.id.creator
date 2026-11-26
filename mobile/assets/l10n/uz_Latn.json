@@ -539,5 +539,11 @@
   "{0} average absolute scale difference: {1} kg · pairs: {2}": "{0} tarozidan o‘rtacha mutlaq farqi: {1} kg · juftlik: {2}",
   "No paired scale and AR data": "Tarozi va AR juftligi yo‘q",
   "Share report CSV": "Hisobot CSVsini ulashish",
-  "Share report PNG": "Hisobot rasmini ulashish"
+  "Share report PNG": "Hisobot rasmini ulashish",
+  "Privacy policy": "Maxfiylik siyosati",
+  "Privacy policy could not load": "Maxfiylik siyosati ochilmadi",
+  "Privacy acknowledgement could not be saved": "Rozilik qaydi saqlanmadi",
+  "I agree to process records for this pilot": "Pilot uchun yozuvlarni qayta ishlashga roziman",
+  "Owner consent obtained": "Egasining roziligi olindi",
+  "Confirm the owner has given consent": "Egasi rozilik berganini tasdiqlang"
 }

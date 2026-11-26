@@ -18,6 +18,7 @@ dl{display:grid;grid-template-columns:minmax(5rem,1fr) 2fr;gap:.5rem}dd{margin:0
 @media(max-width:400px){main{padding:.6rem}dl{display:block}dd{margin-bottom:.7rem}}
 </style></head><body><header><nav><strong>Chorvam</strong>
 <a href="/panel?lang={{ lang }}">{{ t.registry }}</a><a href="?lang=uz_Latn">O‘zbek</a><a href="?lang=ru">Русский</a>
+<a href="/privacy?lang={{ lang }}">{{ 'Maxfiylik siyosati' if lang == 'uz_Latn' else 'Политика конфиденциальности' }}</a>
 {% if principal is defined %}<span>{{ principal.operator_id }} · {{ principal.role }}</span><button id="logout">{{ t.logout }}</button>{% endif %}
 </nav></header><main>{% block content %}{% endblock %}</main>
 <script nonce="{{ nonce }}">
